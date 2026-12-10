@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.2.2",
+  "releaseId": "tl2026-0cc2592f50103429",
+  "baseUrl": "https://packages.siglum.org/releases/tl2026-0cc2592f50103429",
+  "manifestUrl": "https://packages.siglum.org/releases/tl2026-0cc2592f50103429/runtime.json",
+  "manifestSha256": "ad16c58e79097e14a148a913adadca9797f6228b7468426ad18b032193f79198"
+}

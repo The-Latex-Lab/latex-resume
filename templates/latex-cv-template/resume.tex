@@ -1,0 +1,158 @@
+% LaTeX CV Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/latex-cv-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% CV design by TheLaTeXLab.
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=0.7in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+\definecolor{tllaccent}{HTML}{0F766E}
+\definecolor{tllmuted}{HTML}{5C5B56}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- CV look ----
+\newlength{\tllcvcol}% the date column
+\newlength{\tllcvgap}% between the date column and the text
+% In em, so it grows with the type size: "Sep 2018 -- Feb 2022" fits on one line at every size.
+\setlength{\tllcvcol}{8.6em}
+\setlength{\tllcvgap}{0.16in}
+% Each heading: a bar in the accent colour across the date column, then the name of the
+% section in the text column. The bar is a drawn line, not text, so software skips it.
+\newcommand{\tllcvbar}{\makebox[\dimexpr\tllcvcol+\tllcvgap\relax][l]{\rule[0.2ex]{\tllcvcol}{0.9ex}}}
+\titleformat{\section}{\large\color{tllaccent}}{}{0em}{\tllcvbar}
+\renewcommand{\labelitemi}{\raisebox{0.2ex}{\tiny\textbullet}}
+% A block of items with the left column for dates (or a label) and the text to its right.
+% A list, so a long block breaks across pages. #1 is the space between items.
+\newenvironment{tllcv}[1]{%
+  \begin{list}{}{\setlength{\leftmargin}{\dimexpr\tllcvcol+\tllcvgap\relax}%
+    \setlength{\labelwidth}{\tllcvcol}\setlength{\labelsep}{\tllcvgap}%
+    \setlength{\itemsep}{#1}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}\setlength{\itemindent}{0pt}\setlength{\listparindent}{0pt}}}%
+  {\end{list}}
+% What goes in the left column: dates, or a label such as "Software" or "French", set flush
+% against the text. It wraps when it is long. The strut comes first: a colour change at the
+% very top of the box would drop the box half a line below the text it belongs to.
+\newcommand{\tllcvleft}[1]{\parbox[t]{\tllcvcol}{\raggedleft\small\strut{\color{tllmuted}#1}}}
+
+\begin{document}
+
+\newgeometry{margin=0.7in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{7pt}
+\setlength{\tllitemsep}{1pt}
+\setlength{\tlltopsep}{2pt}
+\setlength{\tllbulletindent}{1.2em}
+
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+
+\hypersetup{pdftitle={Eleanor Hughes - CV}, pdfauthor={Eleanor Hughes}}
+
+\noindent{\fontsize{26}{30}\selectfont\color{tllaccent}Eleanor Hughes}\par
+\vspace{4pt}\noindent{\large\color{tllmuted}Chartered Process Engineer}\par
+\vspace{7pt}\noindent{\small \mbox{+44 7700 900482}\discretionary{}{}{\hbox{\ {\color{tllmuted}\textperiodcentered}\ }}\mbox{\href{mailto:eleanor.hughes@example.com}{eleanor.hughes@example.com}}\discretionary{}{}{\hbox{\ {\color{tllmuted}\textperiodcentered}\ }}\mbox{Manchester, UK}\discretionary{}{}{\hbox{\ {\color{tllmuted}\textperiodcentered}\ }}\mbox{\href{https://linkedin.com/in/eleanorhughes}{linkedin.com/in/eleanorhughes}}}\par
+
+\section{Profile}
+\begin{tllcv}{0pt}
+\item[]
+Chartered process engineer with nine years in pharmaceutical, food and water plants. I take new processes from pilot plant to full production, and I turn plant data into changes that save energy, time and waste.
+\end{tllcv}
+
+\section{Work experience}
+\begin{tllcv}{\tllentrygap}
+\item[{\tllcvleft{Mar 2022 -- Present}}]
+\textbf{Senior Process Engineer}, \textit{Fenmoor Pharmaceuticals}, Manchester, UK\par
+\begin{tllbullets}
+  \item Led the scale-up of a tablet coating line from pilot plant to full production, on time and 8\% under budget
+  \item Cut steam use on the drying line by 18\% with a heat-recovery loop, saving about \pounds{}140,000 a year
+  \item Mentor two graduate engineers and chair the site's monthly process safety review
+\end{tllbullets}
+\item[{\tllcvleft{Sep 2018 -- Feb 2022}}]
+\textbf{Process Engineer}, \textit{Harrow \& Finch Foods}, Leeds, UK\par
+\begin{tllbullets}
+  \item Ran more than 40 plant trials that raised the yield of the sauce line from 91\% to 95\%
+  \item Built the HAZOP actions tracker the site still uses to close safety actions on time
+  \item Commissioned two new mixing vessels with the contractor and the quality team
+\end{tllbullets}
+\item[{\tllcvleft{Sep 2016 -- Aug 2018}}]
+\textbf{Graduate Engineer}, \textit{Northfield Water}, Sheffield, UK\par
+\begin{tllbullets}
+  \item Worked in operations, design and asset management on a two-year graduate scheme
+  \item Modelled the sludge treatment process in Aspen Plus to plan a 20\% capacity upgrade
+\end{tllbullets}
+\end{tllcv}
+
+\section{Education}
+\begin{tllcv}{\tllentrygap}
+\item[{\tllcvleft{2012 -- 2016}}]
+\textbf{MEng in Chemical Engineering, First Class Honours}, \textit{Ashdown University}, Birmingham, UK\par
+\begin{tllbullets}
+  \item Final-year project: a pilot-scale membrane filter for brewery waste water, awarded the department prize
+\end{tllbullets}
+\end{tllcv}
+
+\section{Skills}
+\begin{tllcv}{2pt}
+\item[{\tllcvleft{Process}}] Scale-up, HAZOP, P\&ID review, root cause analysis, Lean and Six Sigma
+\item[{\tllcvleft{Software}}] Aspen Plus, MATLAB, Python, AutoCAD Plant 3D, Minitab
+\end{tllcv}
+
+\section{Languages}
+\begin{tllcv}{2pt}
+\item[{\tllcvleft{English}}] Native
+\item[{\tllcvleft{French}}] Professional working (C1)
+\item[{\tllcvleft{German}}] Basic (A2)
+\end{tllcv}
+
+\section{Certifications}
+\begin{tllcv}{2pt}
+\item[] Chartered Engineer (CEng), 2021
+\item[] Lean Six Sigma Green Belt, 2019
+\end{tllcv}
+
+\section{Interests}
+\begin{tllcv}{2pt}
+\item[] Fell running, volunteering as a STEM ambassador in local schools, and restoring old bicycles
+\end{tllcv}
+
+\end{document}

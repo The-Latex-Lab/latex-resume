@@ -1,0 +1,145 @@
+% Software Engineer LaTeX Resume Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/software-engineer-latex-resume-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% Compact design by TheLaTeXLab.
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.5in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- Compact look ----
+\newlength{\tllcontactw}
+\newlength{\tllcontactmax}
+\newlength{\tllnamew}
+% The top band: name and headline on the left, contact details on the right.
+% #1 name, #2 headline, then the contact details on one, two and three lines (split by \\).
+% The name side keeps what it needs, but never less than 35% or more than 50% of the
+% width; the contact block uses the first of its three forms that fits in the rest, and
+% wraps inside it when none does. A long name wraps on its own side.
+% (Tested one after another, not nested: TeX skips nested \if tests badly.)
+\newcommand{\tllcontactmeasure}[1]{%
+  \def\tllcontact{#1}%
+  \settowidth{\tllcontactw}{\small\begin{tabular}{@{}r@{}}#1\end{tabular}}}
+\newcommand{\tllheader}[5]{%
+  \settowidth{\tllnamew}{\fontsize{20}{22}\selectfont\bfseries #1}%
+  \settowidth{\tllcontactw}{\itshape #2}%
+  \ifdim\tllcontactw>\tllnamew\setlength{\tllnamew}{\tllcontactw}\fi
+  \ifdim\tllnamew<0.35\linewidth\setlength{\tllnamew}{0.35\linewidth}\fi
+  \ifdim\tllnamew>0.5\linewidth\setlength{\tllnamew}{0.5\linewidth}\fi
+  \setlength{\tllcontactmax}{\dimexpr\linewidth-\tllnamew-1.5em\relax}%
+  \setlength{\tllcontactw}{0pt}\def\tllcontact{}%
+  \if\relax\detokenize{#3}\relax\else\tllcontactmeasure{#3}\fi
+  \ifdim\tllcontactw>\tllcontactmax\tllcontactmeasure{#4}\fi
+  \ifdim\tllcontactw>\tllcontactmax\tllcontactmeasure{#5}\fi
+  \ifdim\tllcontactw>\tllcontactmax\setlength{\tllcontactw}{\tllcontactmax}\fi
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllcontactw\relax}%
+  \ifdim\tllcontactw>0pt\addtolength{\tllleftw}{-1.5em}\fi
+  \noindent\parbox[t]{\tllleftw}{\raggedright
+    {\fontsize{20}{22}\selectfont\bfseries #1\par}%
+    \if\relax\detokenize{#2}\relax\else\vspace{2pt}{\itshape #2\par}\fi}%
+  \ifdim\tllcontactw>0pt\hfill\parbox[t]{\tllcontactw}{\raggedleft\small\tllcontact\par}\fi
+  \par\vspace{2pt}}
+% Section heading text, then a thin rule (0.5pt, so it survives small previews)
+% filling the rest of the line.
+\newcommand{\tllsectitle}[1]{\MakeUppercase{#1}\hspace{0.6em}%
+  \leaders\hrule height \dimexpr0.6ex+0.25pt\relax depth \dimexpr-0.6ex+0.25pt\relax\hfill\kern0pt}
+\titleformat{\section}{\small\bfseries}{}{0em}{\tllsectitle}
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+% One heading line per entry: the left part (already joined) and the dates.
+% A break at the dot before the place is made free. Otherwise TeX treats it like a
+% hyphenated word and breaks one word earlier instead, which leaves a hole before the
+% dates. This way a heading that has to wrap fills its first line, and the place starts
+% the second.
+\newcommand{\tllentry}[2]{\tllrow{\exhyphenpenalty=0 \finalhyphendemerits=0 \doublehyphendemerits=0 #1}{#2}}
+
+\begin{document}
+
+\newgeometry{margin=0.5in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{3pt}
+\setlength{\tllitemsep}{0.5pt}
+\setlength{\tlltopsep}{1.5pt}
+\setlength{\tllbulletindent}{1.2em}
+
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+
+\hypersetup{pdftitle={Arjun Mehta - Resume}, pdfauthor={Arjun Mehta}}
+
+\tllheader{Arjun Mehta}{Senior Software Engineer}{\mbox{(555) 010-7734}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{mailto:arjun.mehta@example.com}{arjun.mehta@example.com}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{San Francisco, CA}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://linkedin.com/in/arjunmehta}{linkedin.com/in/arjunmehta}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://github.com/arjunmehta}{github.com/arjunmehta}}}{\mbox{(555) 010-7734}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{mailto:arjun.mehta@example.com}{arjun.mehta@example.com}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{San Francisco, CA}\\\mbox{\href{https://linkedin.com/in/arjunmehta}{linkedin.com/in/arjunmehta}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://github.com/arjunmehta}{github.com/arjunmehta}}}{\mbox{(555) 010-7734}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{mailto:arjun.mehta@example.com}{arjun.mehta@example.com}}\\\mbox{San Francisco, CA}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://linkedin.com/in/arjunmehta}{linkedin.com/in/arjunmehta}}\\\mbox{\href{https://github.com/arjunmehta}{github.com/arjunmehta}}}
+
+\section{Summary}
+\begin{tllblock}\small
+Backend engineer with five years of experience building payment and data systems that handle millions of requests a day. I like hard reliability problems, clear design documents and teams that review each other closely.
+\end{tllblock}
+
+\section{Experience}
+\begin{tllblock}
+\tllentry{\textbf{Senior Software Engineer}, Brightline Payments\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{San Francisco, CA}}{Mar 2023 -- Present}
+\begin{tllbullets}
+  \item Led the redesign of the ledger service that records 9 million transactions a day, moving it from a single database to a partitioned design with no downtime
+  \item Cut the monthly cloud bill for the payments platform by 31\% (\$410,000 a year) by right-sizing clusters and moving batch jobs to spot instances
+  \item Introduced idempotency keys across four services, which ended a class of duplicate-charge incidents (11 in the year before, 0 since)
+  \item Mentored four engineers; two were promoted to mid-level within a year
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{\textbf{Software Engineer}, Cobalt Systems\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{Remote}}{Jul 2020 -- Feb 2023}
+\begin{tllbullets}
+  \item Built the event pipeline (Kafka, Flink) that feeds real-time dashboards for 300 enterprise customers
+  \item Reduced p99 API latency from 1.8 s to 240 ms by replacing N+1 queries and adding read replicas
+  \item Wrote the on-call runbooks and alert rules that brought mean time to recovery from 47 minutes to 12
+\end{tllbullets}
+\end{tllblock}
+
+\section{Skills}
+\begin{tllblock}\small
+\textbf{Languages}: Go, Java, Python, SQL, TypeScript\par\vspace{1pt}
+\textbf{Systems}: PostgreSQL, Kafka, Flink, Redis, Kubernetes, Terraform, AWS\par\vspace{1pt}
+\textbf{Practices}: System design, incident response, code review, technical writing
+\end{tllblock}
+
+\section{Education}
+\begin{tllblock}
+\tllentry{\textbf{Ridgemont Institute of Technology}, B.Tech. in Computer Science and Engineering\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{Pune, India}}{2016 -- 2020}
+\end{tllblock}
+
+\end{document}

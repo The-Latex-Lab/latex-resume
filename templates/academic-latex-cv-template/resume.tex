@@ -1,0 +1,165 @@
+% Academic LaTeX CV Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/academic-latex-cv-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% Academic CV design by TheLaTeXLab.
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- Academic look ----
+\newlength{\tllacadcol}% the date column
+\newlength{\tllacadgap}% between the date column and the text
+\setlength{\tllacadcol}{1.05in}
+\setlength{\tllacadgap}{0.18in}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[{\titlerule[0.4pt]}]
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+% A block of items with the left column for dates (or a label) and the text to its right.
+% A list, so a long entry or a long publication list breaks across pages.
+% #1 is the space between items.
+\newenvironment{tllacad}[1]{%
+  \begin{list}{}{\setlength{\leftmargin}{\dimexpr\tllacadcol+\tllacadgap\relax}%
+    \setlength{\labelwidth}{\tllacadcol}\setlength{\labelsep}{\tllacadgap}%
+    \setlength{\itemsep}{#1}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}\setlength{\itemindent}{0pt}\setlength{\listparindent}{0pt}}}%
+  {\end{list}}
+% What goes in the left column: dates, or a skills label. It wraps when it is long.
+\newcommand{\tllacadleft}[1]{\parbox[t]{\tllacadcol}{\raggedright\small\strut #1}}
+
+\begin{document}
+
+\newgeometry{margin=0.75in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{7pt}
+\setlength{\tllitemsep}{1pt}
+\setlength{\tlltopsep}{2pt}
+\setlength{\tllbulletindent}{1.3em}
+
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+\hypersetup{pdftitle={Leila Haddad - CV}, pdfauthor={Leila Haddad}}
+
+\noindent{\fontsize{24}{28}\selectfont Leila Haddad}\par
+\vspace{4pt}\noindent{\large\itshape Postdoctoral Research Fellow in Cognitive Neuroscience}\par
+\vspace{6pt}\noindent{\small \mbox{(555) 010-6640}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{mailto:leila.haddad@example.edu}{leila.haddad@example.edu}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{Cambridge, MA}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://leilahaddad.org}{leilahaddad.org}}\discretionary{}{}{\hbox{\ \textperiodcentered\ }}\mbox{\href{https://orcid.org/0000-0002-1825-0097}{orcid.org/0000-0002-1825-0097}}}\par
+
+\section{Academic Appointments}
+\begin{tllacad}{\tllentrygap}
+\item[{\tllacadleft{2023 -- Present}}]
+\textbf{Postdoctoral Research Fellow}\par
+\textit{Ridgemont Institute of Technology, Department of Brain Sciences}, Cambridge, MA\par
+\begin{tllbullets}
+  \item Lead a three-year study of sleep and memory in adolescents (240 participants), funded by an early career fellowship
+  \item Supervise two PhD students and four undergraduate research assistants
+\end{tllbullets}
+\end{tllacad}
+
+\section{Education}
+\begin{tllacad}{\tllentrygap}
+\item[{\tllacadleft{2017 -- 2023}}]
+\textbf{PhD in Neuroscience}\par
+\textit{Lakeshore University}, Austin, TX\par
+\begin{tllbullets}
+  \item Dissertation: Sleep spindles and the consolidation of declarative memory
+  \item Advisor: Prof. Miriam Osei
+\end{tllbullets}
+\item[{\tllacadleft{2013 -- 2017}}]
+\textbf{BSc in Biology, with honours}\par
+\textit{Northfield College}, Toronto, Canada\par
+\end{tllacad}
+
+\section{Publications}
+\begin{tllacad}{4pt}
+\item[] \textbf{Haddad, L.}, Osei, M. and Brandt, T. (2025). Sleep spindles predict overnight memory gains in adolescents. \textit{Journal of Sleep and Cognition}, 14(2), 211-229.
+\item[] \textbf{Haddad, L.} and Osei, M. (2024). A shared spindle rhythm across the cortex during deep sleep. \textit{Neural Dynamics}, 9(1), 33-51.
+\item[] Brandt, T., \textbf{Haddad, L.} and Kim, J. (2023). Targeted sound cues during sleep improve vocabulary learning. \textit{Learning and Memory Review}, 30(6), 402-418.
+\item[] \textbf{Haddad, L.}, Patel, R. and Osei, M. (2022). Open data from 180 overnight EEG recordings. \textit{Scientific Data Reports}, 5, 118.
+\item[] Osei, M., \textbf{Haddad, L.} and Lindqvist, E. (2021). Measuring spindle density with a single electrode. \textit{Methods in Sleep Research}, 7(3), 87-99.
+\end{tllacad}
+
+\section{Grants and Fellowships}
+\begin{tllacad}{4pt}
+\item[] Early Career Research Fellowship, Lakeshore Science Foundation, \$240,000, 2024 -- 2027
+\item[] Doctoral Dissertation Grant, Society for Sleep and Memory, \$15,000, 2021
+\end{tllacad}
+
+\section{Awards and Honours}
+\begin{tllacad}{4pt}
+\item[] Young Investigator Award, International Sleep and Memory Meeting, 2024
+\item[] Outstanding Dissertation Prize, Lakeshore University, 2023
+\end{tllacad}
+
+\section{Teaching}
+\begin{tllacad}{\tllentrygap}
+\item[{\tllacadleft{2024, 2025}}]
+\textbf{Guest Lecturer, Sleep and the Brain (graduate seminar)}\par
+\textit{Ridgemont Institute of Technology}\par
+\item[{\tllacadleft{2018 -- 2020}}]
+\textbf{Teaching Assistant, Introduction to Neuroscience}\par
+\textit{Lakeshore University}\par
+\begin{tllbullets}
+  \item Led weekly sections for 60 students over four semesters; rated 4.8 of 5 by students
+\end{tllbullets}
+\end{tllacad}
+
+\section{Selected Talks}
+\begin{tllacad}{4pt}
+\item[] Invited talk, Sleep and Memory Symposium, Boston, MA, 2025
+\item[] Oral presentation, Annual Meeting of the Society for Sleep Research, Denver, CO, 2024
+\item[] Poster, Cognitive Neuroscience Society Meeting, San Francisco, CA, 2023
+\end{tllacad}
+
+\section{Service}
+\begin{tllacad}{4pt}
+\item[] Reviewer for the Journal of Sleep and Cognition and for Neural Dynamics (12 reviews since 2022)
+\item[] Co-organiser, Ridgemont Sleep Research Seminar, 2024 -- Present
+\end{tllacad}
+
+\section{Skills}
+\begin{tllacad}{2pt}
+\item[{\tllacadleft{\textbf{Methods}}}] EEG, polysomnography, fMRI, closed-loop auditory stimulation
+\item[{\tllacadleft{\textbf{Programming}}}] Python, MATLAB, R
+\item[{\tllacadleft{\textbf{Languages}}}] English, Arabic, French
+\end{tllacad}
+
+\end{document}
