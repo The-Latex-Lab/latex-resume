@@ -1,6 +1,6 @@
 # Does the builder send resume content anywhere?
 
-No. This file says how we checked, so you can check it the same way.
+No. This file lists the method that we used to check, so you can check it the same way.
 
 Checked on 10 December 2026, on the code in this repository.
 
