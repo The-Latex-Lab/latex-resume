@@ -18,7 +18,7 @@ Tell us the template, the browser, and the smallest resume that shows the proble
 
 ## Contributor licence agreement
 
-Before your first pull request is merged, you sign our CLA ([CLA.md](CLA.md)). It's one click on the pull request through CLA Assistant, and it covers everything you send after that.
+Before your first pull request is merged, you sign our CLA ([CLA.md](CLA.md)). A bot comments on your pull request; you reply with the sentence it gives you. That covers everything you send after that.
 
 Why: the builder is AGPL 3.0, and we run it ourselves at thelatexlab.com. The CLA lets us use your contribution in our hosted version, including paid features we may add later. The code here stays AGPL. You keep the copyright in your work.
 

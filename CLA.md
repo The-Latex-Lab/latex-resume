@@ -2,7 +2,7 @@
 
 Version 1.0
 
-This agreement is between you and TheLaTeXLab ("we", "us"), for anything you contribute to the LaTeX resume builder at github.com/The-Latex-Lab/latex-resume. You accept it once, by the CLA Assistant bot on your first pull request, and it then covers every contribution you make to this repository.
+This agreement is between you and TheLaTeXLab ("we", "us"), for anything you contribute to the LaTeX resume builder at github.com/The-Latex-Lab/latex-resume. You accept it once, by posting the signing comment the CLA check asks for on your first pull request, and it then covers every contribution you make to this repository.
 
 ## 1. Words used here
 
