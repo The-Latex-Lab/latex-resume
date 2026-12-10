@@ -16,7 +16,7 @@
   "dependencies": {
     "@siglum/engine": "0.2.2",
     "pdfjs-dist": "6.5.438",
-    "preact": "11.2.0"
+    "preact": "11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
