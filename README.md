@@ -7,9 +7,9 @@ This is the code of the builder at [thelatexlab.com/latex-resume](https://thelat
 - **Engine.** pdfLaTeX compiled to WebAssembly ([Siglum](https://github.com/SiglumProject/siglum), built on BusyTeX). The first PDF needs a download of 20 MB to 30 MB. After that, a change to the resume recompiles in 0.33 s (median on an Apple M2), because only the body of the document is compiled again and the preamble is cached.
 - **Templates.** 7 templates. Each one is also in [`templates/`](templates/) as a `.tex` file under the MIT licence, which you can use on Overleaf or with your own TeX install without the builder.
 - **Escaping.** All text from the form goes through one file, `app/src/latex/escape.ts`, before it reaches LaTeX. A test on every push puts 26 kinds of attack text (`\input`, `\write18`, catcode changes, `^^` escapes, unbalanced braces, `javascript:` links and others) into every field of every template, 17,341 checks in total. None of it reaches LaTeX as a command.
-- **ATS check.** Every template is compiled with every example, paper size and font size, and the text is read back out of the PDF with pdftotext. The check fails if text comes out in the wrong order or a character is lost. There are 1,037 of these checks.
-- **Privacy.** There is no account and no upload. How we checked that nothing is sent: [PRIVACY-CHECK.md](PRIVACY-CHECK.md).
-- **Code view.** The editor shows the LaTeX of the resume. You can change it there and the PDF is made from your version.
+- **ATS check.** Every template is compiled with every example, paper size and font size, and the text is written out of the PDF with pdftotext. The check fails if text comes out in the wrong order or a character is lost. There are 1,037 of these checks.
+- **Privacy.** There is no account needed and no upload. You can read more on: [PRIVACY-CHECK.md](PRIVACY-CHECK.md).
+- **Code view.** The code view editor shows the LaTeX code of the resume. You can change it there and the PDF is made from that code.
 
 ## Templates
 
@@ -31,7 +31,6 @@ This is the code of the builder at [thelatexlab.com/latex-resume](https://thelat
 | [Data Scientist LaTeX Resume Template](templates/data-scientist-latex-resume-template/) | Clean and modern, with one accent colour. Room for models, experiments and measured results. | [Edit online](https://thelatexlab.com/latex-resume/data-scientist-latex-resume-template/) |
 <!-- templates:end -->
 
-The people in the examples are made up.
 
 ## Run it
 
