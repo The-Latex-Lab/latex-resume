@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Harvard: our own LaTeX version of the one-page resume format that Harvard's career
-// office publishes for students (centred name and contact line, centred section headings
-// with a rule, organisations in capitals, roles in italics, dates and places on the right).
-// It is a format, not someone's code, so there is no credit line. Not affiliated with
-// Harvard University. Single column so software reads it in order.
+// Harvard career-office resume format, written from scratch. Not affiliated with Harvard University.
 
 import type { Entry, EntriesSection, Resume, RenderResult, Section } from '../../model/types.ts';
 import type { Warnings } from '../escape.ts';
@@ -12,16 +8,13 @@ import { ATS_SETUP, CORE_MACROS, bodySetup, bullets, contactParts, paperOption, 
 
 const plain = (t: string) => t;
 
-// Between contact items. When the line has to break here, the bullet is dropped and the
-// next item starts the new line, so no line ever begins or ends with a stray bullet.
+// Separator that disappears at a line break.
 const CONTACT_SEP = '\\discretionary{}{}{\\hbox{\\ \\textbullet\\ }}';
 
-// The same pattern rich() uses for [text](address) links.
-const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+// Same as rich()'s link pattern.
+const LINK = /\[([^[\]\n]+)\]\(([^)\s]+)\)/g;
 
-/** Capitals for the organisation line, made on the plain text before it is escaped
- *  (never with \MakeUppercase on LaTeX). In a link only the text is capitalised:
- *  a web address must keep its case. */
+/** Uppercase before escaping (not \MakeUppercase); link targets keep their case. */
 export function upperText(input: string): string {
   let out = '';
   let last = 0;
@@ -87,18 +80,13 @@ function header(resume: Resume, warnings: Warnings): string {
 }
 
 interface HarvardLines {
-  /** Line 1: the organisation (or school, or project) in capitals, and the right-hand text. */
   top: string;
   topRight: string;
-  /** Line 2: the role (or degree, or tools) in italics, and the right-hand text. */
   second: string;
   secondRight: string;
 }
 
-/** What goes where on an entry's two lines, by kind of section. Experience stores the role
- *  in `title` and the organisation in `subtitle`; the Harvard format puts the organisation
- *  first. The right-hand side keeps the editor's labels true: places on line 1 and dates on
- *  line 2, except in a custom section, whose form says "Right side, line 1" for the date. */
+/** Harvard puts the organisation first; custom sections keep the date on line 1 as their form says. */
 function harvardLines(section: EntriesSection, entry: Entry, warnings: Warnings): HarvardLines {
   const title = entry.title.trim();
   const subtitle = entry.subtitle.trim();
@@ -141,7 +129,6 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'skills': {
-      // "Technical: ...", "Language: ...", "Interests: ..." as the format lists them.
       out.push('\\begin{tllblock}');
       const groups = sec.groups.filter(g => (g.label + g.items).trim());
       out.push(

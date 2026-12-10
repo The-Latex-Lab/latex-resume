@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: MIT
-// MIT: our own LaTeX version of the layout in the sample resumes that MIT's career office
-// (CAPD) publishes: the name centred in bold small capitals, section names in a column on
-// the left, organisations and places in bold capitals, roles in bold with the dates in
-// italics on the right, set in Times. A layout, not someone's code, so no credit line. Not
-// affiliated with the Massachusetts Institute of Technology. Text reads in one order: the
-// section name, then its entries, line by line.
+// MIT career-office (CAPD) sample layout, written from scratch. Not affiliated with MIT.
 
 import type { Entry, EntriesSection, Resume, RenderResult, Section } from '../../model/types.ts';
 import type { Warnings } from '../escape.ts';
@@ -14,8 +9,7 @@ import { upperText } from './harvard.ts';
 
 const plain = (t: string) => t;
 
-// Between contact items. At a line break the bullet is dropped and the next item starts the
-// new line.
+// Separator that disappears at a line break.
 const CONTACT_SEP = '\\discretionary{}{}{\\hbox{\\ \\textbullet\\ }}';
 
 function preamble(resume: Resume): string {
@@ -76,11 +70,7 @@ function header(resume: Resume, warnings: Warnings): string {
   return lines.join('\n');
 }
 
-/** An entry's two lines. Line 1: the organisation (or school, or project) and the place, both
- *  in bold capitals. Line 2: the role in bold (the degree in plain text for education, as in
- *  MIT's samples) and the dates in italics. Experience stores the role in `title` and the
- *  organisation in `subtitle`, so they are swapped for line 1. A custom section keeps the
- *  editor's labels true: the date on line 1, the place on line 2. */
+/** Organisation first (title/subtitle swapped for experience); custom sections keep the date on line 1. */
 function entryLines(section: EntriesSection, entry: Entry, warnings: Warnings): string {
   let top = section.variant === 'experience' ? entry.subtitle.trim() : entry.title.trim();
   let second = section.variant === 'experience' ? entry.title.trim() : entry.subtitle.trim();
@@ -105,7 +95,6 @@ function section(sec: Section, warnings: Warnings): string {
   const name = `\\${tall ? 'tllmitnameflat' : 'tllmitname'}{${tex(sec.title.trim(), warnings)}}`;
   const out: string[] = [];
   let first = true;
-  // The first item of a section carries its name in the left column; the rest carry none.
   const item = () => {
     const label = first ? name : '';
     first = false;
@@ -136,7 +125,6 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'list': {
-      // Awards, interests: plain lines, as in the samples.
       out.push('\\begin{tllmitsec}{1pt}');
       for (const text of sec.items.map(i => i.trim()).filter(Boolean)) out.push(`${item()} ${rich(text, warnings)}`);
       out.push('\\end{tllmitsec}');

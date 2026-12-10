@@ -1,26 +1,31 @@
 # Contributing
 
-Thank you for wanting to help.
-
 ## Issues
 
-Issues are welcome: a template that compiles wrongly, a character that comes out wrong, a layout problem, an idea for the editor. Please include the template, the browser, and if you can, the smallest resume that shows the problem (use made-up details, never your real ones).
+Open one for a template that compiles wrong, a character that comes out wrong, a broken layout, or an idea for the editor.
+
+Tell us the template, the browser, and the smallest resume that shows the problem. Use made-up details. If you paste your real phone number into a public issue, that's on you.
 
 ## Pull requests
 
-- Pull requests are welcome and we read every one. We review them when we can; there is no promised response time.
-- For anything larger than a small fix, please open an issue first so we can agree on the approach before you spend time on it.
-- Keep a pull request to one change. Run `npm run typecheck`, `npm run qa:model` and `npm run build` in `app/` before you send it. If you change a template design, also run `npm run qa:tex` if you have TeX Live, and `npm run templates`.
-- Nothing a person types may leave their browser. A change that sends resume content anywhere will not be merged.
+- We read every pull request. We review when we can. There is no promised response time.
+- Anything bigger than a small fix: open an issue first. If you build a big feature nobody agreed to, expect it to be closed.
+- One change per pull request.
+- Before you send it, run `npm run typecheck`, `npm run qa:model`, `npm run qa:security` and `npm run build` in `app/`. CI runs them anyway, and a red pull request doesn't get reviewed.
+- Changed a template design? Also run `npm run qa:tex` if you have TeX Live, and `npm run templates`.
+- Nothing a person types leaves their browser. A pull request that sends resume content anywhere will not be merged, whatever the reason.
+- No new runtime dependency without a reason in the pull request. Every dependency is more code we have to trust.
 
 ## Contributor licence agreement
 
-Before your first pull request is merged, you will be asked to accept our contributor licence agreement ([CLA.md](CLA.md)). It is one click, through the CLA Assistant bot on the pull request, and it covers all your later contributions.
+Before your first pull request is merged, you sign our CLA ([CLA.md](CLA.md)). It's one click on the pull request through CLA Assistant, and it covers everything you send after that.
 
-Why: the builder is AGPL 3.0, and we also run it ourselves at thelatexlab.com. The agreement lets us use contributions in our own hosted version, including any paid features we may add later, while the code here stays AGPL. You keep the copyright in your contribution.
+Why: the builder is AGPL 3.0, and we run it ourselves at thelatexlab.com. The CLA lets us use your contribution in our hosted version, including paid features we may add later. The code here stays AGPL. You keep the copyright in your work.
 
-Changes to the templates only (`templates/`, `app/src/latex/designs/`) are MIT, like the templates themselves, but the same agreement applies so that one process covers every pull request.
+Template-only changes (`templates/`, `app/src/latex/designs/`) are MIT like the templates, but the same CLA applies. One process for every pull request.
 
-## Code of conduct
+No CLA, no merge.
 
-Be kind and assume good faith. We remove comments and close issues that are abusive.
+## Conduct
+
+Be decent. Abusive comments get deleted and the issue gets closed.

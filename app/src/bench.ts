@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Speed test for the in-browser engine. Open /bench.html and read the numbers,
-// or let qa/measure.mjs drive it. Results are also left on window.__bench.
+// Engine benchmark: open /bench.html. Results also on window.__bench.
 
 import { TexEngine } from './engine/engine.ts';
 import { PRESETS, cloneResume } from './model/presets.ts';
@@ -16,7 +15,6 @@ interface Row {
   note?: string;
 }
 
-/** The first PDF of each design, kept so a test can save it and inspect its text and fonts. */
 const pdfs: Record<string, string> = {};
 function toBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -53,14 +51,12 @@ async function main() {
     return resume;
   };
 
-  // Every design, so a new one is measured without a change here.
   for (const design of DESIGN_IDS) {
     const resume = edits(design);
     let r = await engine.compile(renderResume(resume).tex);
     rows.push({ step: `${design}: first compile`, ms: r.ms, ok: r.ok, bytes: r.pdf?.length, note: r.error });
     if (r.pdf) pdfs[design] = toBase64(r.pdf);
     show();
-    // Six small edits, like someone typing in a bullet point.
     for (let i = 1; i <= 6; i++) {
       const section = resume.sections.find(s => s.id === 'experience');
       if (section && section.kind === 'entries') section.items[0].bullets[0] += ` edit${i}`;
@@ -68,12 +64,12 @@ async function main() {
       rows.push({ step: `${design}: recompile after edit ${i}`, ms: r.ms, ok: r.ok, bytes: r.pdf?.length, note: r.error });
       show();
     }
-    // A layout change that stays in the body (margin and spacing).
+    // Body-only change.
     resume.meta.margin = 0.6;
     resume.meta.spacing = 0.9;
     r = await engine.compile(renderResume(resume).tex);
     rows.push({ step: `${design}: recompile after margin + spacing change`, ms: r.ms, ok: r.ok, note: r.error });
-    // A change that touches the preamble (font size).
+    // Preamble change.
     resume.meta.fontSize = 10;
     r = await engine.compile(renderResume(resume).tex);
     rows.push({ step: `${design}: recompile after font size change (new preamble)`, ms: r.ms, ok: r.ok, note: r.error });

@@ -6,8 +6,8 @@ The code in this repository is open source. Our name and logo are not.
 
 ## What you may do
 
-- Say that your copy is based on the TheLaTeXLab resume builder, or link to this repository. That is a plain statement of fact, and welcome.
-- Keep our name in the copyright lines, licence files and the template credit lines. Please do not remove those.
+- Say your copy is based on the TheLaTeXLab resume builder, or link to this repo. That's a fact, and fine.
+- Keep our name in the copyright lines, licence files and template credit lines. Don't remove them.
 
 ## What you may not do
 
@@ -15,6 +15,6 @@ The code in this repository is open source. Our name and logo are not.
 - Suggest that we made, checked or support your copy when we did not.
 - Use our name or logo in a domain name, app name, package name or account name.
 
-If you host your own copy, give it your own name and logo, and change the links and the help address in the editor (`app/src/config.ts`, `app/src/ui/Help.tsx`) to your own.
+Hosting your own copy? Give it your own name and logo, and change the links and the help address (`app/src/config.ts`, `app/src/ui/Help.tsx`) to yours. Your users should email you, not us.
 
 Questions: help@thelatexlab.com.

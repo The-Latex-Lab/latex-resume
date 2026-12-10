@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The right-hand side: the real PDF, drawn page by page, or the text an ATS reads.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Paper } from '../model/types.ts';
@@ -8,7 +7,6 @@ import { Segmented } from './fields.tsx';
 import { IconAlert, IconCheckCircle, IconFit, IconMinus, IconPlus } from './icons.tsx';
 import { errorName, trackError, trackOnce } from '../analytics.ts';
 
-/** Why the LaTeX engine could not start. Not the visitor's mistake, so not shown as an error. */
 export type EngineProblem = 'no_webassembly' | 'offline' | 'other';
 
 const PROBLEM_TEXT: Record<EngineProblem, string> = {
@@ -21,17 +19,13 @@ export interface PreviewStatus {
   /** 'quiet' shows nothing but keeps the line's room: the engine is starting out of sight. */
   kind: 'quiet' | 'updating' | 'ready' | 'error';
   text: string;
-  /** Small secondary text, for example how long the last update took. */
   detail?: string;
 }
 
 interface Props {
   pdf: Uint8Array | null;
-  /** Goes up by one each time a new PDF arrives. */
   rev: number;
-  /** Picture of page 1 shown as the page until the first PDF is drawn. Without one, a blank sheet. */
   placeholder: string | null;
-  /** Paper size, so the sheet shown before the first PDF has the real page's shape. */
   paper: Paper;
   status: PreviewStatus;
   pages: number;
@@ -39,12 +33,10 @@ interface Props {
   onFit: () => void;
   fitting: boolean;
   canFit: boolean;
-  /** More than one page is normal for this style: no warning, no "Fit to one page" nudge. */
+  /** Multi-page is normal for this design (CVs): no warning. */
   manyPagesOk?: boolean;
   error: string | null;
-  /** Set when the engine could not start. Shown as a calm note where the error line goes. */
   problem: EngineProblem | null;
-  /** True while "Try again" is under way. */
   retrying: boolean;
   onRetry: () => void;
 }
@@ -53,7 +45,7 @@ type Mode = 'pdf' | 'text';
 
 const ZOOMS = [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5];
 const PAGE_MAX = 820; // widest a page is drawn at 100%
-// Page shapes in PDF points, the same numbers the drawn canvas takes its height from.
+// PDF points.
 const PAPER_RATIO: Record<Paper, string> = { letter: '612 / 792', a4: '595.28 / 841.89' };
 
 export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, onFit, fitting, canFit, manyPagesOk, error, problem, retrying, onRetry }: Props) {
@@ -64,14 +56,13 @@ export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, 
   const [mode, setMode] = useState<Mode>('pdf');
   const [text, setText] = useState('');
   const [drawn, setDrawn] = useState(false);
-  // Which PDF is on screen. Tests compare it with `rev` to know the picture is current.
+  // Tests compare this with `rev`.
   const [drawnRev, setDrawnRev] = useState(0);
   const [textRev, setTextRev] = useState(0);
   const revRef = useRef(rev);
   revRef.current = rev;
 
-  // Track the room we have, so pages always fit the panel. Measured before the first paint,
-  // so the sheet shown while the engine starts never appears at a wrong size first.
+  // Measured before first paint to avoid a resize flash.
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -84,7 +75,7 @@ export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, 
 
   const baseWidth = Math.max(240, Math.min(PAGE_MAX, width - 64));
 
-  // Draw the pages. Old pages stay on screen until the new ones are ready, so nothing flickers.
+  // Old pages stay until the new ones are ready (no flicker).
   useEffect(() => {
     if (!pdf || !width || mode !== 'pdf') return;
     let cancelled = false;
@@ -105,7 +96,6 @@ export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, 
       closePdf(doc);
     })().catch(err => {
       console.error('Could not draw the PDF preview', err);
-      // Counted: the visitor sees no preview, though the PDF was made (stats review, 5 Dec 2026).
       trackError('preview', errorName(err));
     });
     return () => {
@@ -113,7 +103,6 @@ export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, 
     };
   }, [pdf, width, zoom, mode]);
 
-  // The text view.
   useEffect(() => {
     if (!pdf || mode !== 'text') return;
     let cancelled = false;
@@ -143,7 +132,7 @@ export function Preview({ pdf, rev, placeholder, paper, status, pages, onPages, 
             by the editor's own announcement (App.tsx); errors have their own alert. */}
         <div class={'status status--' + status.kind}>
           {status.kind === 'quiet' ? (
-            // Invisible stand-in that holds the room "Up to date" will take.
+            // Reserves the width, no layout shift.
             <span class="status__hold" aria-hidden="true">
               <IconCheckCircle size={17} />
               <span class="status__text">Up to date</span>

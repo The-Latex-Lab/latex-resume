@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Pieces shared by every design: the LaTeX macros for rows, blocks and bullets,
-// and helpers that turn parts of the data model into LaTeX.
 
 import type { Basics, Entry, EntriesSection, ResumeMeta, Section } from '../model/types.ts';
 import type { Warnings } from './escape.ts';
 import { displayUrl, href, num, pdfString, rich, tex } from './escape.ts';
 
-/** Macros every design uses. They sit in the preamble and never contain user text,
- *  so the engine can keep the compiled preamble and only redo the body on each edit. */
+/** Preamble macros. No user text here, so the engine can cache the compiled preamble. */
 export const CORE_MACROS = String.raw`
 % ---- shared building blocks (TheLaTeXLab resume core) ----
 \newlength{\tllrightw}
@@ -35,7 +32,7 @@ export const CORE_MACROS = String.raw`
     parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
 `.trim();
 
-/** Text that makes PDF text come out as real Unicode, which is what hiring software reads. */
+/** Makes extracted PDF text real Unicode, which is what ATS parsers read. */
 export const ATS_SETUP = String.raw`
 % Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
 \input{glyphtounicode}
@@ -46,7 +43,6 @@ export function paperOption(meta: ResumeMeta): string {
   return meta.paper === 'a4' ? 'a4paper' : 'letterpaper';
 }
 
-/** Body-level settings. They change often (spacing, margins), so they stay out of the preamble. */
 export function bodySetup(meta: ResumeMeta, base: { entryGap: number; itemSep: number; topSep: number; bulletIndent: string; indent: string }): string {
   const s = meta.spacing;
   return [
@@ -59,14 +55,11 @@ export function bodySetup(meta: ResumeMeta, base: { entryGap: number; itemSep: n
   ].join('\n');
 }
 
-/** The PDF's title and author. `docName` is what the document is called: "CV" for the CV
- *  styles (the same word as their `docName` in render.ts), "Resume" for the rest. */
 export function pdfInfo(basics: Basics, docName = 'Resume'): string {
   const name = pdfString(basics.name) || docName;
   return `\\hypersetup{pdftitle={${name} - ${docName}}, pdfauthor={${name}}}`;
 }
 
-/** Phone, email, location and links, each already LaTeX, in reading order. */
 export function contactParts(basics: Basics, warnings: Warnings, linkStyle: (t: string) => string): string[] {
   const parts: string[] = [];
   if (basics.phone.trim()) parts.push(tex(basics.phone.trim(), warnings));
@@ -82,15 +75,12 @@ export function contactParts(basics: Basics, warnings: Warnings, linkStyle: (t: 
 }
 
 export interface EntryParts {
-  /** First line, left and right. */
   title: string;
   right1: string;
-  /** Second line, left and right. */
   subtitle: string;
   right2: string;
 }
 
-/** Decides what goes where on the two heading lines of an entry. */
 export function entryParts(section: EntriesSection, entry: Entry, warnings: Warnings): EntryParts {
   const title = rich(entry.title.trim(), warnings);
   const subtitle = rich(entry.subtitle.trim(), warnings);
@@ -130,7 +120,6 @@ function sectionHasContent(section: Section): boolean {
   }
 }
 
-/** Splits a summary into paragraphs on blank lines. */
 export function paragraphs(text: string, warnings: Warnings): string[] {
   return text
     .split(/\n\s*\n/)

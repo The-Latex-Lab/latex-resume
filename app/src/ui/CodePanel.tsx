@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Layer 3 of the editor: the LaTeX itself. Read it, copy it, or edit it directly.
 
 import { useState } from 'preact/hooks';
 import { IconCheck, IconCode, IconCopy } from './icons.tsx';
 import { trackOnce } from '../analytics.ts';
 
-/* Once per page load for each way of copying: someone copying piece after piece by hand would
-   otherwise use up the page's event allowance (60) and their download would go uncounted
-   (found 27 Nov 2026: one visitor copied 142 times in five visits). */
+// Once per page load, or heavy copiers burn the 60-event budget before their download.
 const trackCopy = (how: 'button' | 'keys') => trackOnce('resume_code_copy', { how }, `resume_code_copy:${how}`);
 
 interface Props {
-  /** The LaTeX made from the form. */
   generated: string;
-  /** The hand-edited LaTeX, or null while the form is in charge. */
+  /** Null while the form is in charge. */
   code: string | null;
   onEdit: (code: string) => void;
   onStartEditing: () => void;
@@ -75,7 +71,6 @@ export function CodePanel({ generated, code, onEdit, onStartEditing, onBackToFor
           wrap="off"
           readOnly={!editing}
           value={source}
-          // Copying out of the box by hand counts the same as the Copy button.
           onCopy={() => trackCopy('keys')}
           onInput={e => onEdit((e.currentTarget as HTMLTextAreaElement).value)}
         />

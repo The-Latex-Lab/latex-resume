@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Layer 1 of the editor: the content form. Contact details, then one group per section.
-// One group is open at a time, so the form never becomes a long scroll.
+// Content form. One group open at a time.
 
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
@@ -31,7 +30,6 @@ import {
 
 type Update = (change: (draft: Resume) => void) => void;
 
-/** A removal waiting for the person's yes. */
 interface Pending {
   title: string;
   message: string;
@@ -40,7 +38,6 @@ interface Pending {
 }
 type Ask = (pending: Pending) => void;
 
-/** True when a section holds anything the person typed: removing it then asks first. */
 function sectionHasContent(section: Section): boolean {
   switch (section.kind) {
     case 'entries':
@@ -74,7 +71,6 @@ const CHOICE_ICONS: Record<string, ComponentChildren> = {
 };
 
 interface PanelProps extends Props {
-  /** Which group is open: 'contact', a section id, or null for none. */
   open: string | null;
   onOpen: (id: string | null) => void;
 }
@@ -113,7 +109,6 @@ export function ContentPanel({ resume, update, open, onOpen }: PanelProps) {
                 update(d => { d.sections = d.sections.filter(s => s.id !== section.id); });
                 if (open === section.id) onOpen(null);
               };
-              // A whole section is a lot to lose to one wrong choice: ask first when it has content.
               if (!sectionHasContent(section)) return remove();
               setPending({
                 title: 'Remove this section?',
@@ -228,7 +223,6 @@ interface GroupProps {
   children: ComponentChildren;
 }
 
-/** A rounded white group with a header that opens and closes it. */
 function Group({ id, title, meta, open, hidden, onToggle, menu, children }: GroupProps) {
   const bodyId = `group-${id}`;
   const settled = useSettled(open);

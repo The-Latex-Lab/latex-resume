@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A calm recovery screen instead of a blank page when a part of the editor throws.
-// The resume itself is safe in localStorage, so the screen says so and offers a way out.
+// Recovery screen instead of a blank page. The draft is still in localStorage.
 
 import { Component, createRef } from 'preact';
 import type { ComponentChildren } from 'preact';
@@ -9,7 +8,6 @@ import { config } from '../config.ts';
 
 interface Props {
   children?: ComponentChildren;
-  /** Called once when an error is caught. For the error reporting that comes later. */
   onError?: (error: unknown) => void;
 }
 
@@ -17,7 +15,7 @@ interface State {
   failed: boolean;
 }
 
-/** The saved draft as it is kept, or null. Never throws: the screen must stand. */
+/** Never throws. */
 function savedText(): string | null {
   try {
     return rawDraftText();
@@ -26,7 +24,7 @@ function savedText(): string | null {
   }
 }
 
-// A copy of the helper in App.tsx: the app's own code may be what broke.
+// Duplicated from App.tsx on purpose: App's code may be what broke.
 function saveCopy() {
   try {
     const text = savedText();
@@ -54,7 +52,6 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
-    // The error object only: it carries no visitor text.
     console.error(error);
     if (this.reported) return;
     this.reported = true;
@@ -66,7 +63,6 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidUpdate(_: Props, previous: State) {
-    // Keyboard users land on the way out the moment the screen appears.
     if (this.state.failed && !previous.failed) this.reloadRef.current?.focus();
   }
 

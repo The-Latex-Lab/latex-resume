@@ -24,20 +24,17 @@ type Tab = 'content' | 'design' | 'code';
 type View = 'edit' | 'preview';
 
 const engine = new TexEngine();
-// For the "first PDF" timing: when this module, and so the editor, started.
 const startedAt = performance.now();
-// Start downloading the engine the moment the editor opens.
 void engine.start().catch(() => {
   /* reported through the first compile */
 });
 
-// In development only: lets a test reach the engine from the browser console.
+// Dev only: tests reach the engine from the console.
 if (import.meta.env.DEV) (window as unknown as { __tll?: unknown }).__tll = { engine };
 
 const params = new URLSearchParams(location.search);
 const start = startingResume({ preset: params.get('preset'), design: params.get('template') });
-// The template in the address has done its job. Without it, a reload opens the resume
-// kept in this browser instead of the example again.
+// Drop the template from the address so a reload opens the saved draft, not the example.
 if (params.has('preset') || params.has('template')) {
   params.delete('preset');
   params.delete('template');
@@ -49,18 +46,13 @@ if (params.has('preset') || params.has('template')) {
   }
 }
 
-// An example opened from the gallery has a ready-made picture of its first page. It stands in
-// as the page while the engine starts, so the editor looks ready at once. A reload of an
-// example nobody has changed is still exactly that page, so it gets the picture too.
+// Untouched examples show their pre-rendered first page while the engine starts.
 const placeholder = (!start.fromDraft || start.untouched) && start.presetId !== 'blank' ? preview(`${start.resume.meta.design}-${start.presetId}`) : null;
 
 const UPDATING: PreviewStatus = { kind: 'updating', text: 'Updating' };
-/** The first PDF is slow to come: the engine is still downloading (a slow connection, first visit). */
 const SLOW_START: PreviewStatus = { kind: 'updating', text: 'Getting the LaTeX engine ready', detail: 'first visit only' };
-// With the picture on screen there is nothing to say yet. Without one, a short note.
 const FIRST_STATUS: PreviewStatus = placeholder ? { kind: 'quiet', text: '' } : { kind: 'updating', text: 'Opening your resume' };
 
-/** Why the engine could not start, as far as the browser can tell. */
 function engineProblem(): EngineProblem {
   if (typeof WebAssembly !== 'object') return 'no_webassembly';
   if (navigator.onLine === false) return 'offline';
@@ -85,7 +77,7 @@ function download(name: string, data: BlobPart, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-/** Overleaf's documented "Open in Overleaf" form, as the LaTeXdiff tool already uses it. */
+/** Overleaf's documented "Open in Overleaf" form. */
 function openInOverleaf(tex: string) {
   const form = document.createElement('form');
   form.method = 'POST';
@@ -102,7 +94,7 @@ function openInOverleaf(tex: string) {
   form.remove();
 }
 
-/** Settings to try, from gentle to tight, when squeezing a resume onto one page. */
+/** Settings to try, gentlest first, for "Fit to one page". */
 function fitLadder(meta: ResumeMeta): ResumeMeta[] {
   const steps: Array<Partial<ResumeMeta>> = [
     { spacing: 0.95 },
@@ -142,28 +134,23 @@ export function App() {
   const [pages, setPages] = useState(0);
   const [status, setStatus] = useState<PreviewStatus>(FIRST_STATUS);
   const [error, setError] = useState<string | null>(null);
-  // The engine could not start: a calm note in place of the error line, with a way to try again.
   const [problem, setProblem] = useState<EngineProblem | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [fitting, setFitting] = useState(false);
   const [saved, setSaved] = useState(start.fromDraft || start.pristine);
   const [confirmReset, setConfirmReset] = useState(false);
-  // A template was picked in the gallery while a resume was in progress: ask which to keep.
   const [offer, setOffer] = useState(start.offer);
   const [presetId, setPresetId] = useState(start.presetId);
   const [hasPrevious, setHasPrevious] = useState(() => loadPrevious() !== null);
-  // True while the resume on screen is an example nobody has changed yet.
   const untouched = useRef(false);
   const [toast, setToast] = useState<Toast | null>(null);
-  // Said once to screen readers (the status line itself stays quiet): the first PDF, a slow start.
+  // Screen-reader announcements (the status line itself is not live).
   const [announcement, setAnnouncement] = useState('');
-  // Download PDF was pressed before the first PDF existed: it waits, then downloads by itself.
   const [preparing, setPreparing] = useState(false);
   const hasPdf = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  // For the usage events: true once the resume is no longer an untouched example.
   const edited = useRef(start.fromDraft && !start.untouched);
-  // The style and example on screen, for events sent from callbacks made only once.
+  // Read by callbacks created once.
   const current = useRef({ design: resume.meta.design, preset: presetId, codeMode: false });
   current.current = { design: resume.meta.design, preset: presetId, codeMode: code !== null };
 
@@ -176,15 +163,13 @@ export function App() {
     trackOnce('resume_editor_open', {
       design: start.resume.meta.design,
       preset: start.presetId,
-      // Not "source": GA4 reads an event parameter of that name as the visit's traffic source,
-      // and credited editor visits to "example" or "saved" (found 27 Nov 2026).
+      // Not "source": GA4 treats that name as the traffic source.
       opened_from: start.fromDraft ? 'saved' : start.presetId === 'blank' ? 'blank' : 'example',
       own_engine: config.engineUrl !== '',
     });
     if (start.unreadable) trackError('unreadable');
   }, []);
 
-  /** The person changed the resume (the form, the design or the code), as opposed to the editor replacing it. */
   const noteEdit = useCallback(() => {
     edited.current = true;
     trackOnce('resume_first_edit', { design: current.current.design, preset: current.current.preset });
@@ -208,12 +193,10 @@ export function App() {
     window.setTimeout(() => setToast(current => (current === next ? null : current)), 4200);
   }, []);
 
-  // A saved resume that could not be read has been set aside. Say so, once.
   useEffect(() => {
     if (start.unreadable) say('We could not read the resume saved in this browser. A copy of it has been kept.', 'warn');
   }, [say]);
 
-  // One queue for the whole session: the newest request wins.
   const queue = useMemo(
     () =>
       new CompileQueue(
@@ -231,10 +214,8 @@ export function App() {
             setError(null);
             setProblem(null);
             setRetrying(false);
-            // The time is only worth showing when a real compile ran (a cached PDF comes back at once).
             setStatus({ kind: 'ready', text: 'Up to date', detail: !first && outcome.ms >= 100 ? `${(outcome.ms / 1000).toFixed(1)} s` : undefined });
           } else if (outcome.stage === 'engine') {
-            // Not the visitor's mistake: no LaTeX error line, a calm note instead.
             const why = engineProblem();
             setProblem(why);
             setRetrying(false);
@@ -246,13 +227,12 @@ export function App() {
             setRetrying(false);
             setError(shortError(outcome));
             setStatus({ kind: 'error', text: 'Could not update' });
-            // "form": the LaTeX we wrote failed, which is our bug; "code": the visitor's own LaTeX.
+            // "form" means our generated LaTeX failed; "code" means the user's own.
             trackError('compile', compileErrorLabel(outcome.error), { mode: current.current.codeMode ? 'code' : 'form' });
           }
         },
         busy => {
           if (!busy) return;
-          // Before the first PDF the engine starts out of sight: only a retry after an error says so.
           if (hasPdf.current) setStatus(UPDATING);
           else setStatus(current => (current.kind === 'error' ? UPDATING : current));
         },
@@ -260,22 +240,18 @@ export function App() {
     [],
   );
 
-  /** "Try again" on the engine note: forget the failed start and compile what is on screen. */
   const retryEngine = useCallback(() => {
     setRetrying(true);
     engine.restart();
     queue.request(source);
   }, [queue, source]);
 
-  // A change before the first PDF means the picture no longer matches what was typed.
   const firstSource = useRef(source);
   useEffect(() => {
     if (!hasPdf.current && source !== firstSource.current) setStatus(current => (current.kind === 'quiet' ? UPDATING : current));
   }, [source]);
 
-  // The first visit downloads the LaTeX engine (about 30 MB with compression): seconds at home,
-  // two to three minutes on a slow phone connection. When someone waits for the first PDF (they
-  // typed, or pressed Download) and it has not come after a few seconds, say what is happening.
+  // The first engine download can take minutes on a slow connection: tell people who are waiting.
   const waitingForFirst = status.kind === 'updating' || preparing;
   useEffect(() => {
     if (hasPdf.current || !waitingForFirst) return;
@@ -288,7 +264,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [waitingForFirst]);
 
-  // Compile shortly after the person stops typing. The very first compile starts at once.
+  // Debounced; the first compile runs at once.
   const firstCompile = useRef(true);
   useEffect(() => {
     const delay = firstCompile.current ? 0 : 400;
@@ -297,15 +273,12 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [source, queue]);
 
-  // Keep the draft in this browser.
   const firstSave = useRef(true);
   useEffect(() => {
     if (firstSave.current) {
       firstSave.current = false;
       return;
     }
-    // An example that was only just opened is kept as "not changed yet", so that picking
-    // another template later replaces it without a question. Anything else is the person's work.
     const edited = !untouched.current;
     untouched.current = false;
     const timer = window.setTimeout(
@@ -319,7 +292,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [resume, presetId]);
 
-  // People press save out of habit. Save, say so, and keep the browser's dialog away.
+  // Ctrl/Cmd+S saves the draft instead of opening the browser's dialog.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
@@ -361,7 +334,6 @@ export function App() {
     }
   }, [pdf, code, resume, say]);
 
-  /** The PDF for exactly what is on screen now, compiling first if the preview is behind. */
   const freshPdf = useCallback(async (): Promise<Uint8Array | null> => {
     const outcome = await engine.compile(source);
     return outcome.ok && outcome.pdf ? outcome.pdf : null;
@@ -369,17 +341,14 @@ export function App() {
 
   const downloadPdf = async () => {
     if (preparing) return;
-    // Before the first PDF this can take a few seconds, so the button shows it is working.
     const waiting = !hasPdf.current;
     if (waiting) setPreparing(true);
     try {
       const bytes = await freshPdf();
       if (!bytes) return say('The PDF could not be made. See the note above the preview.', 'warn');
       download(`${fileBase(resume)}.pdf`, bytes.slice(), 'application/pdf');
-      // Counted at once and sent at once: people often close the tab right after a download, and
-      // this is the number the product is steered by. The page count is the downloaded PDF's own:
-      // the one on screen is 0 in the text view or before the preview is drawn (stats, 5 Dec 2026).
-      // At most 3 seconds, so a PDF reader that never answers cannot cost us the download event.
+      // Sent right away (people close the tab after downloading). Page count comes from the
+      // downloaded PDF, capped at 3 s so a stuck reader cannot lose the event.
       const pageCount = await Promise.race([countPages(bytes), new Promise<number>(resolve => setTimeout(() => resolve(pages), 3000))]).catch(() => pages);
       track('resume_download_pdf', { design: resume.meta.design, pages: pageCount, edited: edited.current, code_mode: code !== null });
       flushEvents();
@@ -399,8 +368,7 @@ export function App() {
   };
   const openCopy = async (file: File | undefined) => {
     if (!file) return;
-    // A resume saved from this editor is a few kilobytes. A file far larger than that is the
-    // wrong file, and reading all of it could freeze the tab, so it is not read at all.
+    // Saved resumes are a few KB; refuse anything big enough to freeze the tab.
     if (file.size > 5 * 1024 * 1024) return say('That file is not a resume saved from this editor', 'warn');
     let text: string;
     try {
@@ -418,7 +386,6 @@ export function App() {
     say('Resume opened');
   };
 
-  /** Puts an example on screen in place of the current resume, which is kept so it can be brought back. */
   const openExample = (id: string, look: Resume['meta']['design'] | null) => {
     setHasPrevious(keepPrevious(resume) || hasPrevious);
     untouched.current = true;
@@ -429,7 +396,7 @@ export function App() {
   };
 
   const reset = () => {
-    // The look and the paper size are choices, not typing: they stay.
+    // Keep design and paper size.
     const fresh = exampleResume(presetId, resume.meta.design);
     fresh.meta.paper = resume.meta.paper;
     setHasPrevious(keepPrevious(resume) || hasPrevious);
@@ -442,26 +409,23 @@ export function App() {
     say('Started over from the example');
   };
 
-  /** Swaps the resume on screen with the one that was replaced last, so neither is lost. */
   const bringBack = () => {
     const earlier = loadPrevious();
     if (!earlier) return setHasPrevious(false);
     keepPrevious(resume);
     setCode(null);
     setResume(earlier);
-    // Most likely the person's own work; an example brought back counts too, which is rare.
     edited.current = true;
     track('resume_bring_back');
     say('Your earlier resume is back');
   };
 
-  // The answer to "you already have a resume": keep it (in the look that was picked), or use the example.
   const keepMine = () => {
     const look = offer?.design;
     setOffer(null);
     track('resume_keep_or_open', { choice: 'keep' });
     if (look && look !== resume.meta.design) {
-      // The editor's doing, not an edit: setResume directly, so it is not counted as one.
+      // Not a user edit.
       setResume(prev => ({ ...cloneResume(prev), meta: { ...prev.meta, design: look } }));
       say(`Your resume is now in the ${getDesign(look).name} template`);
     }
