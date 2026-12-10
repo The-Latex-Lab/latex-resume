@@ -1,17 +1,15 @@
 # LaTeX resume builder
 
-A resume builder that runs real pdfLaTeX in your browser. You fill in a form, pick a template, download the PDF. No server compiles anything. TeX Live 2026 runs in the page as WebAssembly, and your resume never leaves your machine.
+A resume builder that compiles LaTeX in the browser. You fill in a form, pick a template and download the PDF. The PDF is made by pdfLaTeX from TeX Live 2026, compiled to WebAssembly and running in the page. There is no server that compiles anything, and the resume is saved only in your browser.
 
-This is the code behind [thelatexlab.com/latex-resume](https://thelatexlab.com/latex-resume/). We are TheLaTeXLab. LaTeX is our day job.
+This is the code of the builder at [thelatexlab.com/latex-resume](https://thelatexlab.com/latex-resume/), made by TheLaTeXLab.
 
-What's in here:
-
-- **pdfLaTeX in WebAssembly.** The same engine you use on Overleaf or a local TeX install, compiled to WASM ([Siglum](https://github.com/siglum/engine), on BusyTeX). The first PDF needs a 20 to 30 MB download. After that, an edit recompiles in 0.33 s (median, Apple M2) because only the body is recompiled; the preamble is cached.
-- **7 templates.** Each one is also a plain `.tex` file under MIT in [`templates/`](templates/). Take them to Overleaf if you don't want the builder.
-- **Escaping that holds.** Everything you type goes through one escaper (`app/src/latex/escape.ts`). 17,000+ hostile inputs are thrown at it on every push: `\input`, `\write18`, catcode tricks, `^^` escapes, broken braces, `javascript:` links. None of them reach LaTeX as commands.
-- **ATS-checked output.** Every template, with every example, paper size and font size, is compiled and its text pulled back out of the PDF. If a parser would read it in the wrong order or lose a character, the check fails. That's 1,037 checks.
-- **Nothing is sent.** No account, no upload. We checked it three ways: [PRIVACY-CHECK.md](PRIVACY-CHECK.md).
-- **The LaTeX is right there.** The editor has a code view. Read it, change it, the PDF follows.
+- **Engine.** pdfLaTeX compiled to WebAssembly ([Siglum](https://github.com/SiglumProject/siglum), built on BusyTeX). The first PDF needs a download of 20 MB to 30 MB. After that, a change to the resume recompiles in 0.33 s (median on an Apple M2), because only the body of the document is compiled again and the preamble is cached.
+- **Templates.** 7 templates. Each one is also in [`templates/`](templates/) as a `.tex` file under the MIT licence, which you can use on Overleaf or with your own TeX install without the builder.
+- **Escaping.** All text from the form goes through one file, `app/src/latex/escape.ts`, before it reaches LaTeX. A test on every push puts 26 kinds of attack text (`\input`, `\write18`, catcode changes, `^^` escapes, unbalanced braces, `javascript:` links and others) into every field of every template, 17,341 checks in total. None of it reaches LaTeX as a command.
+- **ATS check.** Every template is compiled with every example, paper size and font size, and the text is read back out of the PDF with pdftotext. The check fails if text comes out in the wrong order or a character is lost. There are 1,037 of these checks.
+- **Privacy.** There is no account and no upload. How we checked that nothing is sent: [PRIVACY-CHECK.md](PRIVACY-CHECK.md).
+- **Code view.** The editor shows the LaTeX of the resume. You can change it there and the PDF is made from your version.
 
 ## Templates
 
@@ -96,7 +94,7 @@ Build-time settings:
 | `VITE_TLL_LATEX_VIEW` | `1` | `0` removes the code view |
 | `VITE_TLL_LATEX_EXPORT` | `0` | `1` adds a `.tex` download and "Open in Overleaf". Overleaf gets the LaTeX only when the person clicks that button |
 
-A page can also set `window.TLL_RESUME` before the editor loads (see `app/src/config.ts`). That's how we run it inside WordPress.
+A page can also set `window.TLL_RESUME` before the editor loads (see `app/src/config.ts`). We use this to run the builder inside WordPress.
 
 ## How it works
 
@@ -113,8 +111,8 @@ The code view is the one place where people write LaTeX themselves. It still run
 
 ## Licences
 
-- **The builder:** [AGPL-3.0-only](LICENSE). Use it, change it, host it. If you run a changed copy as a website, you have to give your users the changed source under the same licence. That's the deal.
-- **The templates:** [MIT](templates/LICENSE). Covers `templates/` and the design files they come from (`app/src/latex/designs/`). Copy them anywhere.
+- **The builder:** [AGPL-3.0-only](LICENSE). You can use, change and host it. If you run a changed copy as a website, you must give its users your changed source under the same licence.
+- **The templates:** [MIT](templates/LICENSE). This covers `templates/` and the design files they are made from (`app/src/latex/designs/`).
 - **Your resume is yours.** Neither licence touches it.
 - **Other people's code and fonts** keep their own licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - **Our name and logo** are not licensed to you: [TRADEMARKS.md](TRADEMARKS.md).
@@ -123,7 +121,7 @@ Every source file has an `SPDX-License-Identifier` line.
 
 ## Official addresses
 
-The builder runs at [thelatexlab.com/latex-resume](https://thelatexlab.com/latex-resume/). The code lives at [github.com/The-Latex-Lab](https://github.com/The-Latex-Lab). Anything else using our name is not us.
+The builder runs at [thelatexlab.com/latex-resume](https://thelatexlab.com/latex-resume/). The code lives at [github.com/The-Latex-Lab](https://github.com/The-Latex-Lab). Other sites or repositories using our name are not ours.
 
 ## Contributing and security
 
