@@ -109,6 +109,15 @@ A page can also set `window.TLL_RESUME` before the editor loads (see `app/src/co
 
 The code view is the one place where people write LaTeX themselves. It still runs only in their own browser, inside the WASM sandbox, with no shell escape and no network for TeX.
 
+## More from TheLaTeXLab
+
+- [LaTeX resume builder](https://thelatexlab.com/latex-resume-builder/): this code, running.
+- [LaTeX resume templates](https://thelatexlab.com/latex-resume/): every template with a preview and an example.
+- [LaTeXdiff online](https://thelatexlab.com/latexdiff-online/): compare two versions of a .tex file in the browser.
+- [BibTeX generator](https://thelatexlab.com/bibtex-generator/): makes BibTeX entries for your references.
+- [LaTeX accessibility checker](https://thelatexlab.com/latex-accessibility-checker/): checks LaTeX documents for accessibility problems.
+- [All free tools](https://thelatexlab.com/tools/), and [LaTeX services](https://thelatexlab.com/) when you need a person to do it.
+
 ## Licences
 
 - **The builder:** [AGPL-3.0-only](LICENSE). You can use, change and host it. If you run a changed copy as a website, you must give its users your changed source under the same licence.

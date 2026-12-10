@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Writes the templates/ folder at the top of the repository: for each named template, the
-// complete .tex file of its first example and the picture of its first page. These are the
+// Writes templates/<id>/ (resume.tex, preview.webp, README.md) and the README gallery. These are the
 // files people copy into Overleaf or their own TeX install. They are MIT (templates/LICENSE).
 //
 //   npm run templates
@@ -27,6 +26,7 @@ const END = '<!-- templates:end -->';
 const rows: string[] = [];
 for (const t of TEMPLATES) {
   const example = t.presets[0];
+  const credit = getDesign(t.design).credit;
   const resume = cloneResume(getPreset(example).resume);
   resume.meta.design = t.design;
   const { tex } = renderResume(resume);
@@ -37,7 +37,7 @@ for (const t of TEMPLATES) {
     `% ${t.name}`,
     '% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume',
     `% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/${t.id}/`,
-    ...(getDesign(t.design).credit ? [`% ${getDesign(t.design).credit}`] : []),
+    ...(credit ? [`% ${credit}`] : []),
     '% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.',
     '% Compile with pdflatex.',
     '',
@@ -46,6 +46,23 @@ for (const t of TEMPLATES) {
   const picture = join(previews, `${t.design}-${example}.webp`);
   if (!existsSync(picture)) throw new Error(`No picture ${picture}. Run npm run previews first.`);
   copyFileSync(picture, join(dir, 'preview.webp'));
+  writeFileSync(join(dir, 'README.md'), [
+    `# ${t.name}`,
+    '',
+    `![${t.name}, first page](preview.webp)`,
+    '',
+    `${t.blurb}${credit ? ` ${credit}` : ''}`,
+    '',
+    '`resume.tex` is the complete file with a made-up example person. Replace the text with yours and compile it with pdflatex, on Overleaf or with TeX Live or MiKTeX.',
+    '',
+    `- Edit it in the browser without writing LaTeX: [${t.name} on thelatexlab.com](https://thelatexlab.com/latex-resume/${t.id}/)`,
+    '- All templates: [LaTeX resume templates](https://thelatexlab.com/latex-resume/)',
+    '- See what changed between two versions of your resume: [LaTeXdiff online](https://thelatexlab.com/latexdiff-online/)',
+    '- Compile errors you can\'t fix: [LaTeX error fixing](https://thelatexlab.com/fix-latex-errors/)',
+    '',
+    'MIT licence, see [../LICENSE](../LICENSE).',
+    '',
+  ].join('\n'));
   rows.push(`| [${t.name}](templates/${t.id}/) | ${t.blurb}${t.credit ? ` ${t.credit}` : ''} | [Edit online](https://thelatexlab.com/latex-resume/${t.id}/) |`);
 }
 
