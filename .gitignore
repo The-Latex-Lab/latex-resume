@@ -1,0 +1,10 @@
+node_modules/
+app/dist/
+app/dist-wp/
+app/qa/out/
+engine/upstream/
+engine/releases/
+.DS_Store
+*.log
+.env
+.env.*

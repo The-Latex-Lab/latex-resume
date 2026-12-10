@@ -1,0 +1,130 @@
+% Harvard LaTeX Resume Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/harvard-latex-resume-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% Harvard format, LaTeX version by TheLaTeXLab (not affiliated with Harvard University).
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+% ---- Font: the one place to change it. Times, as the Harvard format is usually set:
+% TeX Gyre Termes (qtm), the modern free Times for LaTeX, with every accented letter and
+% symbol as a real character (so an ATS reads them). Latin Modern stays loaded for the
+% few symbols and any sans or typewriter text.
+\usepackage{lmodern}
+\renewcommand{\rmdefault}{qtm}
+\usepackage[letterpaper,margin=0.5in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- Harvard look ----
+% Centred, bold section headings with a thin rule across the page under them.
+% (The rule is in braces so its own [0.5pt] does not end titlesec's optional argument.)
+\titleformat{\section}{\centering\bfseries\large}{}{0em}{}[\vspace{1.5pt}{\titlerule[0.5pt]}]
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+% Two lines per entry: #1 the organisation (already in capitals) and #2 its place;
+% #3 the role or degree and #4 the dates. An empty second line leaves nothing behind.
+\newcommand{\tllentry}[4]{%
+  \tllrow{\textbf{#1}}{#2}%
+  \if\relax\detokenize{#3#4}\relax\else\tllrow{\textit{#3}}{#4}\fi}
+
+\begin{document}
+
+\newgeometry{margin=0.5in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{4pt}
+\setlength{\tllitemsep}{1pt}
+\setlength{\tlltopsep}{2pt}
+\setlength{\tllbulletindent}{1.5em}
+
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+
+\hypersetup{pdftitle={Daniel Okafor - Resume}, pdfauthor={Daniel Okafor}}
+
+\begin{center}
+  {\fontsize{16}{19}\selectfont\bfseries Daniel Okafor}\par
+  \vspace{3pt}{\small \mbox{(555) 010-5172}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{\href{mailto:daniel.okafor@example.com}{daniel.okafor@example.com}}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{Boston, MA}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{\href{https://linkedin.com/in/danielokafor}{linkedin.com/in/danielokafor}}}\par
+\end{center}
+
+\section{Education}
+\begin{tllblock}
+\tllentry{LAKESHORE UNIVERSITY}{Austin, TX}{B.A. in Economics, Minor in Statistics. GPA 3.8/4.0}{May 2026}
+\begin{tllbullets}
+  \item Relevant coursework: Corporate Finance, Econometrics, Financial Accounting, Game Theory, Statistics for Business
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{LAKESHORE UNIVERSITY STUDY ABROAD}{Copenhagen, Denmark}{Coursework in European Economics, Copenhagen Business Program}{Jan 2025 -- May 2025}
+\end{tllblock}
+
+\section{Experience}
+\begin{tllblock}
+\tllentry{GRANITE PEAK PARTNERS}{New York, NY}{Summer Analyst, Investment Banking}{Jun 2025 -- Aug 2025}
+\begin{tllbullets}
+  \item Built the operating model for a \$340 million sale of a regional logistics company, used in the final bid
+  \item Screened 120 potential buyers and prepared profiles of the 25 that reached the second round
+  \item Wrote sections of the confidential information memorandum that went to 40 investors
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{LAKESHORE UNIVERSITY, DEPARTMENT OF ECONOMICS}{Austin, TX}{Research Assistant}{Sep 2024 -- Present}
+\begin{tllbullets}
+  \item Cleaned and merged 15 years of county wage data (2.4 million rows) for a study of minimum wage effects
+  \item Ran the difference-in-differences regressions in Stata and drafted the results tables for the working paper
+\end{tllbullets}
+\end{tllblock}
+
+\section{Leadership \& Activities}
+\begin{tllblock}
+\tllentry{LAKESHORE STUDENT INVESTMENT FUND}{Austin, TX}{Treasurer}{Sep 2024 -- Present}
+\begin{tllbullets}
+  \item Manage a \$180,000 student-run portfolio with 30 members; returned 11.2\% in the last year against 9.8\% for the benchmark
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{EASTSIDE LEARNING CENTER}{Austin, TX}{Volunteer Tutor}{Jan 2023 -- Present}
+\begin{tllbullets}
+  \item Tutor four high school students a week in algebra and statistics
+\end{tllbullets}
+\end{tllblock}
+
+\section{Skills \& Interests}
+\begin{tllblock}
+\textbf{Technical}: Excel (financial modeling), PowerPoint, Python, Stata, SQL\par\vspace{1.5pt}
+\textbf{Language}: English (native), Yoruba (fluent), Spanish (conversational)\par\vspace{1.5pt}
+\textbf{Interests}: Long-distance running, chess, West African cooking
+\end{tllblock}
+
+\end{document}

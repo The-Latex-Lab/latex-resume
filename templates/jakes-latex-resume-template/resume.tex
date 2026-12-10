@@ -1,0 +1,126 @@
+% Jake's LaTeX Resume Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/jakes-latex-resume-template/
+% Based on "Jake's Resume" by Jake Gutierrez (MIT licence).
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% Classic design.
+%% Based on "Jake's Resume" by Jake Gutierrez (MIT licence),
+%% which is based on github.com/sb2nov/resume (MIT licence).
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=0.5in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- Classic look ----
+\titleformat{\section}{\scshape\raggedright\large}{}{0em}{}[\titlerule]
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\tllentry}[4]{%
+  \tllrow{\textbf{#1}}{#2}%
+  \if\relax\detokenize{#3#4}\relax\else\tllrow{\textit{\small #3}}{\textit{\small #4}}\fi}
+\newcommand{\tllproject}[3]{%
+  \tllrow{\small\textbf{#1}\if\relax\detokenize{#2}\relax\else\ $|$ \emph{#2}\fi}{\small #3}}
+
+\begin{document}
+
+\newgeometry{margin=0.5in}
+\setlength{\tllindent}{0.15in}
+\setlength{\tllentrygap}{5pt}
+\setlength{\tllitemsep}{1.5pt}
+\setlength{\tlltopsep}{2.5pt}
+\setlength{\tllbulletindent}{1.4em}
+
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+
+\hypersetup{pdftitle={Maya Chen - Resume}, pdfauthor={Maya Chen}}
+
+\begin{center}
+  {\Huge\scshape Maya Chen}\par
+  \vspace{3pt}{\small \mbox{(555) 010-4821} $|$ \mbox{\href{mailto:maya.chen@example.com}{\underline{maya.chen@example.com}}} $|$ \mbox{Austin, TX} $|$ \mbox{\href{https://linkedin.com/in/mayachen}{\underline{linkedin.com/in/mayachen}}} $|$ \mbox{\href{https://github.com/mayachen}{\underline{github.com/mayachen}}}}\par
+\end{center}
+
+\section{Education}
+\begin{tllblock}
+\tllentry{Lakeshore University}{Austin, TX}{B.S. in Computer Science, Minor in Statistics. GPA 3.8/4.0}{Aug 2022 -- May 2026}
+\begin{tllbullets}
+  \item Coursework: Data Structures, Algorithms, Operating Systems, Databases, Distributed Systems, Machine Learning
+\end{tllbullets}
+\end{tllblock}
+
+\section{Experience}
+\begin{tllblock}
+\tllentry{Software Engineering Intern}{May 2025 -- Aug 2025}{Northwind Labs}{Seattle, WA}
+\begin{tllbullets}
+  \item Built a REST API in Go that serves order history to the mobile app, cutting median response time from 420 ms to 95 ms
+  \item Added a Redis cache in front of three slow PostgreSQL queries, which removed 60\% of database load at peak hours
+  \item Wrote 140 unit and integration tests and raised coverage of the orders service from 54\% to 88\%
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{Undergraduate Research Assistant}{Jan 2024 -- May 2025}{Lakeshore University, Systems Lab}{Austin, TX}
+\begin{tllbullets}
+  \item Profiled a distributed key-value store with eBPF and found a lock that limited throughput to 12,000 requests per second
+  \item Rewrote the lock as a sharded map and measured a 2.3x gain on a 16-core machine
+  \item Co-wrote a workshop paper that describes the method and the results
+\end{tllbullets}
+\end{tllblock}
+
+\section{Projects}
+\begin{tllblock}
+\tllproject{StudyRoom}{TypeScript, React, Node.js, PostgreSQL}{2025}
+\begin{tllbullets}
+  \item Built a room booking app used by 1,200 students in its first term, with sign-in through the university account
+  \item Designed the schema and wrote the conflict check that prevents double bookings under concurrent requests
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllproject{Tiny Raft}{Rust}{2024}
+\begin{tllbullets}
+  \item Implemented the Raft consensus algorithm with leader election, log replication and snapshots, tested with injected network faults
+\end{tllbullets}
+\end{tllblock}
+
+\section{Technical Skills}
+\begin{tllblock}\small
+\textbf{Languages}: Python, Go, TypeScript, Java, Rust, SQL\par\vspace{1.5pt}
+\textbf{Frameworks}: React, Node.js, FastAPI, gRPC\par\vspace{1.5pt}
+\textbf{Tools}: Git, Docker, Kubernetes, PostgreSQL, Redis, AWS, Linux
+\end{tllblock}
+
+\end{document}

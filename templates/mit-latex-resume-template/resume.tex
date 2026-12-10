@@ -1,0 +1,134 @@
+% MIT LaTeX Resume Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/mit-latex-resume-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% MIT career office layout, LaTeX version by TheLaTeXLab (not affiliated with MIT).
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+% ---- Font: Times, as MIT's samples are set: TeX Gyre Termes (qtm), with every accented
+% letter and symbol as a real character. Latin Modern stays loaded for the few symbols.
+\usepackage{lmodern}
+\renewcommand{\rmdefault}{qtm}
+\usepackage[letterpaper,margin=0.5in]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- MIT look ----
+\newlength{\tllmitcol}% the column for section names
+\newlength{\tllmitgap}% between it and the text
+\setlength{\tllmitcol}{0.95in}
+\setlength{\tllmitgap}{0.12in}
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+% One section: its name in the left column next to the first item, the items to the right.
+% A list, so a long section breaks across pages. #1 is the space between items.
+\newenvironment{tllmitsec}[1]{%
+  \begin{list}{}{\setlength{\leftmargin}{\dimexpr\tllmitcol+\tllmitgap\relax}%
+    \setlength{\labelwidth}{\tllmitcol}\setlength{\labelsep}{\tllmitgap}%
+    \setlength{\itemsep}{#1}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}\setlength{\itemindent}{0pt}\setlength{\listparindent}{0pt}}}%
+  {\end{list}}
+% The section name, wrapping in its column when long ("Awards & Interests").
+\newcommand{\tllmitname}[1]{\parbox[t]{\tllmitcol}{\raggedright\bfseries\strut #1}}
+% The same with no depth: a two-line name does not push the section's second line down.
+% Used when the section has more than one line of its own, so nothing can overlap.
+\newcommand{\tllmitnameflat}[1]{\raisebox{0pt}[\height][0pt]{\tllmitname{#1}}}
+
+\begin{document}
+
+\newgeometry{margin=0.5in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{6pt}
+\setlength{\tllitemsep}{0.5pt}
+\setlength{\tlltopsep}{1.5pt}
+\setlength{\tllbulletindent}{1.6em}
+
+\hypersetup{pdftitle={Kenji Watanabe - Resume}, pdfauthor={Kenji Watanabe}}
+
+\begin{center}
+  {\fontsize{20}{24}\selectfont\bfseries\scshape Kenji Watanabe}\par
+  \vspace{3pt}{\bfseries \mbox{(555) 010-7391}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{\href{mailto:kenji.watanabe@example.edu}{kenji.watanabe@example.edu}}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{Cambridge, MA}\discretionary{}{}{\hbox{\ \textbullet\ }}\mbox{\href{https://github.com/kenjiwatanabe}{github.com/kenjiwatanabe}}}\par
+\end{center}
+
+\begin{tllmitsec}{\tllentrygap}
+\item[{\tllmitnameflat{Education}}]
+\tllrow{\textbf{RIDGEMONT INSTITUTE OF TECHNOLOGY}}{\textbf{CAMBRIDGE, MA}}
+\tllrow{Candidate for B.S. in Mechanical Engineering, GPA 4.8/5.0}{\textit{June 2027}}
+\begin{tllbullets}
+  \item Concentration in Energy Systems; Minor in Economics
+  \item Relevant coursework: Thermodynamics, Fluid Mechanics, Design and Manufacturing, Control Systems, Numerical Methods
+\end{tllbullets}
+\end{tllmitsec}
+\vspace{9pt}
+\begin{tllmitsec}{\tllentrygap}
+\item[{\tllmitnameflat{Experience}}]
+\tllrow{\textbf{NORTHBRIDGE ROBOTICS}}{\textbf{BOSTON, MA}}
+\tllrow{\textbf{Mechanical Engineering Intern}}{\textit{Jun 2025 -- Aug 2025}}
+\begin{tllbullets}
+  \item Redesigned a gripper bracket in SolidWorks, cutting the part count from 9 to 4 and assembly time by 35\%
+  \item Ran 120 fatigue tests on the new bracket and wrote the report that cleared it for production
+\end{tllbullets}
+\item[{}]
+\tllrow{\textbf{RIDGEMONT ENERGY LABORATORY}}{\textbf{CAMBRIDGE, MA}}
+\tllrow{\textbf{Undergraduate Researcher}}{\textit{Feb 2024 -- Present}}
+\begin{tllbullets}
+  \item Built a test rig that measures heat flow in battery packs and logged 2,000 hours of data
+  \item Co-wrote a conference paper on passive cooling for electric vehicle batteries
+\end{tllbullets}
+\end{tllmitsec}
+\vspace{9pt}
+\begin{tllmitsec}{\tllentrygap}
+\item[{\tllmitnameflat{Leadership}}]
+\tllrow{\textbf{FORMULA STUDENT RACING TEAM}}{\textbf{CAMBRIDGE, MA}}
+\tllrow{\textbf{Drivetrain Lead}}{\textit{Sep 2024 -- Present}}
+\begin{tllbullets}
+  \item Lead six students designing the drivetrain of a 40 kW electric race car, which placed 3rd of 28 at the national event
+\end{tllbullets}
+\end{tllmitsec}
+\vspace{9pt}
+\begin{tllmitsec}{1pt}
+\item[{\tllmitnameflat{Skills}}] \textbf{Technical}: SolidWorks, ANSYS, MATLAB, Python, Arduino
+\item[{}] \textbf{Lab}: CNC machining, 3D printing, data acquisition, thermal imaging
+\end{tllmitsec}
+\vspace{9pt}
+\begin{tllmitsec}{1pt}
+\item[{\tllmitnameflat{Awards \& Interests}}] Dean's List, every semester
+\item[{}] National Merit Scholar
+\item[{}] Interests: rock climbing, jazz piano, building synthesizers
+\end{tllmitsec}
+
+\end{document}

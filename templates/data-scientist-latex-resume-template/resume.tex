@@ -1,0 +1,121 @@
+% Data Scientist LaTeX Resume Template
+% From the LaTeX resume builder by TheLaTeXLab: https://github.com/The-Latex-Lab/latex-resume
+% Edit it online, no LaTeX needed: https://thelatexlab.com/latex-resume/data-scientist-latex-resume-template/
+% SPDX-License-Identifier: MIT (see templates/LICENSE). The example person is made up.
+% Compile with pdflatex.
+%% Modern design by TheLaTeXLab.
+%% Made with the LaTeX resume tools at https://thelatexlab.com/latex-resume/
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[letterpaper,margin=0.6in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+% Make the text in the PDF readable by software (ATS): real Unicode for every glyph.
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\setcounter{secnumdepth}{0}
+\definecolor{tllaccent}{HTML}{2354FF}
+\definecolor{tllmuted}{HTML}{5C5B56}
+\definecolor{tllrule}{HTML}{D4CCBD}
+% ---- shared building blocks (TheLaTeXLab resume core) ----
+\newlength{\tllrightw}
+\newlength{\tllleftw}
+\newlength{\tllindent}
+\newlength{\tllentrygap}
+\newlength{\tllitemsep}
+\newlength{\tlltopsep}
+\newlength{\tllbulletindent}
+% A row with a left part and a right part. The left part wraps when it is long.
+\newcommand{\tllrow}[2]{%
+  \settowidth{\tllrightw}{#2}%
+  \setlength{\tllleftw}{\dimexpr\linewidth-\tllrightw-1.5em\relax}%
+  \noindent\parbox[t]{\tllleftw}{\raggedright\leavevmode #1\strut}\hfill
+  \parbox[t]{\tllrightw}{\raggedleft\leavevmode #2\strut}\par\nopagebreak[3]}
+% A block of content, indented by \tllindent.
+\newenvironment{tllblock}{%
+  \begin{list}{}{\setlength{\leftmargin}{\tllindent}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}\setlength{\listparindent}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}\item\relax}{\end{list}}
+% Bullet points under an entry.
+\newenvironment{tllbullets}{%
+  \begin{itemize}[leftmargin=\tllbulletindent, labelsep=0.5em, itemsep=\tllitemsep,
+    parsep=0pt, topsep=\tlltopsep, partopsep=0pt]\small}{\end{itemize}}
+
+% ---- Modern look ----
+\titleformat{\section}{\normalsize\bfseries\color{tllaccent}}{}{0em}{\MakeUppercase}[{\color{tllrule}\titlerule[0.5pt]}]
+\renewcommand{\labelitemi}{\raisebox{0.2ex}{\tiny\textbullet}}
+\newcommand{\tllentry}[4]{%
+  \tllrow{\textbf{#1}}{{\small\color{tllmuted}#2}}%
+  \if\relax\detokenize{#3#4}\relax\else\tllrow{{\small #3}}{{\small\color{tllmuted}#4}}\fi}
+\newcommand{\tllproject}[3]{%
+  \tllrow{\textbf{#1}\if\relax\detokenize{#2}\relax\else{\small\color{tllmuted}\enspace #2}\fi}{{\small\color{tllmuted}#3}}}
+
+\begin{document}
+
+\newgeometry{margin=0.5in}
+\setlength{\tllindent}{0pt}
+\setlength{\tllentrygap}{6pt}
+\setlength{\tllitemsep}{1.5pt}
+\setlength{\tlltopsep}{3pt}
+\setlength{\tllbulletindent}{1.2em}
+
+\definecolor{tllaccent}{HTML}{2354FF}
+
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+
+\hypersetup{pdftitle={Sofia Alvarez - Resume}, pdfauthor={Sofia Alvarez}}
+
+\noindent{\fontsize{24}{28}\selectfont\bfseries Sofia Alvarez}\par
+\vspace{3pt}\noindent{\large\color{tllaccent}Data Scientist}\par
+\vspace{5pt}\noindent{\small\color{tllmuted}\mbox{(555) 010-2296}\enspace\textperiodcentered\hspace{0.5em}\mbox{\href{mailto:sofia.alvarez@example.com}{sofia.alvarez@example.com}}\enspace\textperiodcentered\hspace{0.5em}\mbox{Boston, MA}\enspace\textperiodcentered\hspace{0.5em}\mbox{\href{https://linkedin.com/in/sofiaalvarez}{linkedin.com/in/sofiaalvarez}}\enspace\textperiodcentered\hspace{0.5em}\mbox{\href{https://sofiaalvarez.dev}{sofiaalvarez.dev}}}\par
+
+\section{Experience}
+\begin{tllblock}
+\tllentry{Data Scientist}{Jul 2024 -- Present}{Harborview Health}{Boston, MA}
+\begin{tllbullets}
+  \item Built a gradient-boosted model that predicts missed appointments (AUC 0.87), now used to schedule reminder calls at 14 clinics
+  \item Ran the A/B test that showed reminder calls cut no-shows by 18\%, worth about 2,600 extra visits a year
+  \item Moved feature pipelines from notebooks to scheduled dbt and Airflow jobs, so the model retrains weekly without manual steps
+\end{tllbullets}
+\vspace{\tllentrygap}
+\tllentry{Data Science Intern}{Jun 2023 -- Aug 2023}{Fieldstone Analytics}{New York, NY}
+\begin{tllbullets}
+  \item Segmented 2.1 million customers with k-means and a follow-up survey, which reshaped two marketing campaigns
+  \item Automated a weekly report in Python that had taken an analyst four hours to assemble by hand
+\end{tllbullets}
+\end{tllblock}
+
+\section{Projects}
+\begin{tllblock}
+\tllproject{Bike-share demand forecast}{Python, PyTorch, Prophet}{2024}
+\begin{tllbullets}
+  \item Forecast hourly demand for 600 stations and beat the seasonal baseline by 22\% in mean absolute error
+\end{tllbullets}
+\end{tllblock}
+
+\section{Education}
+\begin{tllblock}
+\tllentry{Ridgemont Institute of Technology}{Cambridge, MA}{M.S. in Data Science}{2022 -- 2024}
+\vspace{\tllentrygap}
+\tllentry{Universidad del Valle Central}{Bogotá, Colombia}{B.S. in Mathematics}{2018 -- 2022}
+\end{tllblock}
+
+\section{Skills}
+\begin{tllblock}\small
+\textbf{Languages}\enspace Python, SQL, R\par\vspace{2pt}
+\textbf{Machine learning}\enspace scikit-learn, XGBoost, PyTorch, causal inference, experiment design\par\vspace{2pt}
+\textbf{Data}\enspace dbt, Airflow, Spark, BigQuery, Snowflake, Tableau
+\end{tllblock}
+
+\end{document}

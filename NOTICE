@@ -1,0 +1,13 @@
+LaTeX resume builder
+Copyright 2026 TheLaTeXLab (https://thelatexlab.com)
+
+The builder is licensed under the GNU Affero General Public License, version 3
+only (see LICENSE). The templates in templates/ and the designs in
+app/src/latex/designs/ are licensed under the MIT licence (see
+templates/LICENSE).
+
+This product includes software and fonts made by others, under their own
+licences. See THIRD-PARTY-NOTICES.md.
+
+"TheLaTeXLab" and its logo are not licensed by any of these licences. See
+TRADEMARKS.md.
