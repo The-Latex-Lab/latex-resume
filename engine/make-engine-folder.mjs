@@ -1,29 +1,14 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
-// Makes our own copy of the LaTeX engine's files, so the editor never has to load
-// them from the engine project's public server (packages.siglum.org).
+// Builds a self-hosted copy of the Siglum engine files, so the editor never loads them from
+// packages.siglum.org.
 //
-//   node engine/make-engine-folder.mjs      (from the repository root, needs the network the first time)
+//   node engine/make-engine-folder.mjs      (needs the network the first time)
 //
-// It writes engine/releases/<folder id>/ in exactly the layout the editor asks for
-// (app/src/engine/engine.ts): that folder is uploaded to the web hosting as
-// wp-content/uploads/latex-resume-engine/releases/<folder id>/ (see engine/README.md).
-// The folder id is printed at the end; TLL_RESUME_ENGINE_RELEASE in theme/inc/resume.php
-// must name it.
-//
-// Every file is checked: the engine files by size and SHA-256 against
-// engine/runtime.json (the release's own file list), and the extra LaTeX packages by
-// the SHA-512 that TeX Live publishes for them. The engine files are kept in
-// engine/upstream/<release>/ (never uploaded), so a second run downloads nothing.
-// Plain Node, no packages; the extra packages are .tar.xz archives, which are read with
-// the system's `tar`.
-//
-// Since 5 Dec 2026 the two big font bundles are repacked (FIRST_DOWNLOAD_FONTS below):
-// the fonts our templates use stay in them, every other file of the two goes to small
-// "ondemand-" bundles that the engine fetches only when a document reads one of their
-// files. The folder id is worked out from everything that goes into the folder, so a
-// change to any list below gives a new folder, and an existing folder is never changed:
-// a file that is already there must come out the same, or the script stops.
+// Writes engine/releases/<folder id>/. Engine files are checked by size and SHA-256 against
+// engine/runtime.json (itself pinned by SHA-256 in engine/latest.json); extra TeX Live
+// packages by the SHA-512 TeX Live publishes. The folder id hashes everything that goes in,
+// and an existing folder is never changed: a differing file stops the script.
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -36,41 +21,20 @@ import { fileURLToPath } from 'node:url';
 // THE FILE LIST. Everything this script fetches is named here and only here.
 // ============================================================================
 //
-// How it was worked out (13 Nov 2026, engine 0.2.2, release below):
-// The engine decides what to download from three lists in the release:
-// bundles.json ("engines" -> the bundles every pdfLaTeX run needs, "packages" ->
-// which bundle holds a package, "bundles" -> what a bundle "requires"),
-// package-deps.json (packages a package loads) and file-manifest.json (where every
-// file sits). Its own BundleManager (checkPackages + prescanForCtanPackages in
-// node_modules/@siglum/engine/src/bundles.js) was run over the LaTeX of every
-// design with every example. It names the 14 bundles below, and four packages that
-// are in no bundle (titlesec, enumitem, xcolor, pdfcolmk), which the engine would
-// otherwise fetch through its package service. The same list was seen in the
-// browser before. The "deferred" bundle cm-super (60 MB) is not included: it only
-// holds fonts that Latin Modern (lmodern, T1) already covers.
+// The bundle list comes from running the engine's own BundleManager (checkPackages +
+// prescanForCtanPackages) over every design and example. cm-super is left out: Latin Modern
+// covers it.
 //
-// To add something when a design needs a new package or font:
-// 1. Look the package up in bundles.json "packages" (in a copy of the release).
-//    If a bundle holds it, add that bundle and the bundles in its "requires" to
-//    BUNDLES. Check package-deps.json "packages" for what it loads in turn.
-// 2. If no bundle holds it, add it to EXTRA_PACKAGES: find "name <package>" in
-//    <TEXLIVE>tlpkg/texlive.tlpdb and copy its "revision" and "containerchecksum"
-//    (that is the SHA-512 of the archive) and "catalogue-license".
-// 3. Run this script, sync-local.sh, and the browser checks with TLL_OWN_ENGINE=1.
-//    If they pass, the folder is complete. Upload it again.
-//
-// Fonts work the same way: give the package a `members` pattern so only the font
-// files the design uses are taken (metrics .tfm, virtual fonts .vf, Type 1 .pfb).
-// Leave out the package's .map file when the release's pdftex.map already has its
-// lines (a second copy of a map line makes pdfTeX complain); otherwise include it,
-// and the engine adds it to pdftex.map. The engine indexes every added file, so
-// pdfTeX finds them like any installed font.
+// Adding a package:
+// 1. If bundles.json "packages" has it, add that bundle and its "requires" to BUNDLES.
+// 2. Otherwise add it to EXTRA_PACKAGES with "revision", "containerchecksum" (SHA-512) and
+//    "catalogue-license" from tlpkg/texlive.tlpdb. Fonts: use `members` to take only the
+//    .tfm/.vf/.pfb files needed; include the .map only if pdftex.map lacks its lines.
+// 3. Run this script and the browser checks with TLL_OWN_ENGINE=1.
 
-/** The engine project's release our folder is made from. Must match engine/latest.json and engine/runtime.json.
- *  (Until 5 Dec 2026 our folder had this same name; now the folder has its own id, worked out below.) */
+/** Upstream Siglum release. Must match engine/latest.json and engine/runtime.json. */
 const UPSTREAM = 'tl2026-0cc2592f50103429';
 
-/** Where the release is downloaded from. */
 const SOURCE = `https://packages.siglum.org/releases/${UPSTREAM}`;
 
 /** The engine itself and the lists it reads at start. Names as in runtime.json. */
@@ -83,7 +47,6 @@ const ENGINE_FILES = [
   'package-deps.json',
 ];
 
-/** The bundles our designs load. Each is downloaded as <name>.data.gz. */
 const BUNDLES = [
   // Every pdfLaTeX run: bundles.json engines.pdflatex.required
   'core', 'fmt-pdflatex', 'l3', 'fonts-cm', 'fonts-misc', 'fonts-lm-tfm', 'fonts-lm-type1', 'dvips', 'extra-maps',
@@ -99,11 +62,8 @@ const BUNDLES = [
  * own package code also uses. It keeps each package's archive under its revision
  * number until a newer revision comes out.
  *
- * The release itself was built from the snapshot of 5 Jun 2026
- * (texlive.info/tlnet-archive/2026/06/05). That archive turns away scripted
- * downloads, so the revisions below are the ones current on 13 Nov 2026. Their TeX
- * files were compared with the 5 Jun ones and are byte for byte the same (enumitem
- * and pdfcolmk only had their catalogue entries changed).
+ * The release was built from the 2026-06-05 tlnet snapshot; the revisions below are newer
+ * but their TeX files are byte-identical to that snapshot's.
  */
 const TEXLIVE = 'https://tug.ctan.org/systems/texlive/tlnet/';
 
@@ -114,15 +74,8 @@ const EXTRA_PACKAGES = [
   { name: 'enumitem', revision: 79618, licence: 'MIT', sha512: '6bbdd89a92a18e8b59c9a9f1a2da203da7c34a73fefd4974a5b4dcd8c9ab457c20e8555a2f6c01eb55ef722ae8ee4a943dbca41b905d83c8eceba2b87917baa0' },
   { name: 'xcolor', revision: 77682, licence: 'LPPL 1.3c', sha512: '3ba03742b310e82e5d51df140ac1322afd46d0e18700e3b827f6d5771fd94ee2d82e3d284c548c8159f1360a8ec0c085c65e33c03dc71fb9f308ad66e4f930aa' },
   { name: 'pdfcolmk', revision: 79461, licence: 'LPPL 1.3c', sha512: '73018fd6fa70215b5ab2e5dafc94370e36457891034e7476a5cb1f0f993fc7bdd21c5d165095caf60f89495ac2ac847371e40cd44125bd51693f67b2c3fe319a' },
-  // Times for the Harvard and MIT styles (\rmdefault{qtm}): TeX Gyre Termes, the modern free Times for
-  // LaTeX. Not the older psnfss Times (ptm): that one has no real euro sign (it fakes one
-  // from a "C") and draws letters such as r-caron as a letter plus a floating accent, so
-  // an ATS reads "C50" and "Dvo^rak". Termes has every T1 letter and the TS1 symbols as
-  // real glyphs. Only regular, italic, bold and bold italic: the T1 (ec-) and TS1 (ts1-)
-  // metrics, the four Type 1 files, their two encodings, the two font descriptions, and
-  // the EC and TS1 map files, which the engine adds to pdftex.map (the release's map has
-  // no Termes lines). Small caps in regular and bold only (the MIT style sets the name in
-  // bold small caps): their two metrics and their encoding. No slanted shapes.
+  // TeX Gyre Termes for Harvard and MIT, not psnfss ptm: ptm fakes the euro and composes
+  // accented letters, so ATS parsers read "C50" and "Dvo^rak". Four shapes plus small caps.
   {
     name: 'tex-gyre',
     revision: 68624,
@@ -134,29 +87,16 @@ const EXTRA_PACKAGES = [
 ];
 
 // ============================================================================
-// FONT TRIMMING (5 Dec 2026). The bundles fonts-lm-type1 (9.0 MB) and fonts-cm (4.1 MB) are
-// in every pdfLaTeX run's list, so every first visit downloaded them, yet our templates
-// use 33 of their 235 Type 1 fonts. They are repacked:
-// - The two bundles keep their names and keep every file that is not a Type 1 font
-//   (metrics .tfm, bitmaps .pk), plus the Type 1 fonts named in FIRST_DOWNLOAD_FONTS.
-// - Every other file of the two goes into one of the ONDEMAND bundles. They are listed in
-//   bundles.json "deferred", like the engine project's own cm-super: the engine knows
-//   every file in them from the start (so TeX finds the file), and fetches the bundle the
-//   first time a compile reads one of its files (pdfTeX stops at the empty file, the
-//   engine fetches the bundle and runs the compile again). The theme leaves them out of
-//   the warm-up list (theme/inc/resume.php skips names starting with "ondemand-").
-// No file is changed or dropped: file-manifest.json says where each one now sits.
-//
-// FIRST_DOWNLOAD_FONTS is what `npm run qa:tex` records (pdflatex -recorder) over every
-// style x example x paper size, every font size, and every character and mark-up the
-// form can produce in every field. Its last check fails when a template reads a font that
-// is only in an ondemand bundle: then add the file here and make a new folder.
-// The Times fonts (TeX Gyre Termes) are not in these bundles: they are in extra-packages.json.
+// FONT TRIMMING. fonts-lm-type1 (9.0 MB) and fonts-cm (4.1 MB) load on every first visit,
+// but the templates use 33 of their 235 Type 1 fonts. Those stay; the rest move to small
+// "ondemand-" bundles listed as "deferred", fetched only if a document reads them. Nothing
+// is dropped. FIRST_DOWNLOAD_FONTS comes from `npm run qa:tex` (pdflatex -recorder over every
+// design, example, paper size and character); its last check fails if a template needs more.
 
 /** The bundles that are repacked. */
 const SPLIT_BUNDLES = ['fonts-lm-type1', 'fonts-cm'];
 
-/** Type 1 fonts (file names) that stay in the first download. Recorded 5 Dec 2026. */
+/** Type 1 fonts that stay in the first download. */
 const FIRST_DOWNLOAD_FONTS = [
   // Latin Modern Roman: regular, bold, italic, bold italic, small caps, in the sizes the styles use
   // (5 to 7 pt: the cedilla LaTeX builds under Latvian letters such as G, K, L, N, R)
@@ -175,7 +115,7 @@ const FIRST_DOWNLOAD_FONTS = [
 /**
  * Where a file of a repacked bundle goes that does not stay: the first group whose test
  * matches its file name. Small groups, so a hand-typed font fetches only its family.
- * Packed sizes (5 Dec 2026) in the comments.
+ * Packed sizes in the comments.
  */
 const ONDEMAND = [
   // Never read by pdfLaTeX (font metrics for other programs, METAFONT sources): kept for completeness.
@@ -195,7 +135,7 @@ const PACKING = 2;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const upstreamDir = join(here, 'upstream', UPSTREAM);
-/** Our folder from before 5 Dec 2026 had the release's own name and holds its exact files: used to skip downloads. */
+/** An older folder named after the release holds the exact upstream files: reused to skip downloads. */
 const seedDir = join(here, 'releases', UPSTREAM);
 const EXTRAS = 'extra-packages.json';
 

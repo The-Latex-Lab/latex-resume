@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Academic: TheLaTeXLab's academic CV. Dates sit in a narrow column on the left and
-// everything else to the right, the way academic CVs are usually set. Several pages are
-// normal (publications, grants, teaching, talks), so every block is a list item that can
-// break across pages, never a box that cannot. The text still reads in one order: dates,
-// then the entry, line by line.
+// Academic CV. Multi-page is normal, so every block is a list item that can break across pages.
 
 import type { Entry, EntriesSection, Resume, RenderResult, Section } from '../../model/types.ts';
 import type { Warnings } from '../escape.ts';
@@ -12,8 +8,7 @@ import { ATS_SETUP, CORE_MACROS, bodySetup, bullets, contactParts, paperOption, 
 
 const plain = (t: string) => t;
 
-// Between contact items. At a line break the dot is dropped and the next item starts the
-// new line, so no line begins or ends with a stray dot.
+// Separator that disappears at a line break.
 const CONTACT_SEP = '\\discretionary{}{}{\\hbox{\\ \\textperiodcentered\\ }}';
 
 function preamble(resume: Resume): string {
@@ -71,10 +66,7 @@ function header(resume: Resume, warnings: Warnings): string {
   return lines.join('\n');
 }
 
-/** The two lines of an entry. The bold first line is what the entry is (the role, the
- *  degree, the project); the italic second line is where (the institution, the school),
- *  followed by the place. Education stores the school in `title` and the degree in
- *  `subtitle`, so for education the two are swapped: an academic CV leads with the degree. */
+/** Education is swapped: an academic CV leads with the degree. */
 function entryText(section: EntriesSection, entry: Entry, warnings: Warnings): string {
   let what = entry.title.trim();
   let where = entry.subtitle.trim();
@@ -109,7 +101,6 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'skills': {
-      // The label in the left column ("Methods", "Languages"), the items to its right.
       out.push('\\begin{tllacad}{2pt}');
       for (const g of sec.groups.filter(x => (x.label + x.items).trim())) {
         const label = g.label.trim() ? `\\tllacadleft{\\textbf{${tex(g.label.trim(), warnings)}}}` : '';
@@ -119,8 +110,7 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'list': {
-      // Publications, grants, awards, talks: one paragraph each, in the text column, no
-      // bullets, so a reference reads as it would in a paper.
+      // References as paragraphs, no bullets.
       out.push(`\\begin{tllacad}{${num(4)}pt}`);
       for (const item of sec.items.map(i => i.trim()).filter(Boolean)) out.push(`\\item[] ${rich(item, warnings)}`);
       out.push('\\end{tllacad}');

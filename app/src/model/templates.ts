@@ -1,26 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Named templates: the starting points the gallery shows once each, and that each get a page.
-// A template is one style (a design) plus the examples it is shown with. Styles keep their
-// own names inside the editor; these names are for visitors, taken from what people search for.
+// A template = one design + the examples shown with it. Names are what people search for.
 
 import type { DesignId } from './types.ts';
 import { getDesign } from '../latex/render.ts';
 
 export interface Template {
-  /** Also the page address: /latex-resume/<id>/. Every id ends in -template, so the
-   *  address says what the page is (checked in qa/model-check.ts). */
+  /** Ends in -template (checked in qa/model-check.ts). */
   id: string;
-  /** Full name, as on its page and in the gallery. */
   name: string;
-  /** Short name, for a breadcrumb or a tight spot. */
   short: string;
-  /** The style it uses. */
   design: DesignId;
-  /** The examples it is shown with. The first is the one on its gallery card. */
+  /** First one is on the gallery card. */
   presets: string[];
-  /** Who it is for, one sentence, for the gallery card. */
   blurb: string;
-  /** A credit line, when the style is based on someone else's work. */
   credit?: string;
 }
 
@@ -48,7 +40,6 @@ export const TEMPLATES: Template[] = [
     design: 'classic',
     presets: ['swe-new-grad', 'swe-2-5', 'data-0-2'],
     blurb: 'The one-page LaTeX resume that students and engineers know by name. Serif, centred name, ruled headings.',
-    // Read from the design, so the licence credit is written in one place only.
     credit: getDesign('classic').credit,
   },
   {

@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Two browser features pdf.js uses that its build for older browsers ("legacy", which brings
-// the rest) leaves out: Promise.withResolvers and AbortSignal.any (Safari 17.4, Chrome 116 and
-// 119, Firefox 121 and 124). Defined here only where the browser has none, before pdf.js loads,
-// in the page and in pdf.js's worker. Stats review, 5 Dec 2026: with pdf.js's main build, the
-// editor did not start at all before Safari 18.4, and the preview stayed blank in browsers
-// older than the last few months.
+// Polyfills the legacy pdf.js build still needs: Promise.withResolvers, AbortSignal.any.
+// Loaded before pdf.js, in the page and in its worker.
 
 interface Resolvers<T> {
   promise: Promise<T>;

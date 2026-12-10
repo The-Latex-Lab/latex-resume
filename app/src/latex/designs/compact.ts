@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Compact: TheLaTeXLab's design for fitting more on one page. Serif, name and contact
-// details in one band at the top, one-line entry headings, tight spacing and a thin rule
-// beside each section heading. Single column so software reads it in order.
+// Compact: fits more on one page. Single column so ATS parsers read it in order.
 
 import type { Resume, RenderResult, Section } from '../../model/types.ts';
 import type { Warnings } from '../escape.ts';
@@ -10,8 +8,7 @@ import { ATS_SETUP, CORE_MACROS, bodySetup, bullets, contactParts, entryParts, p
 
 const plain = (t: string) => t;
 
-/** Between contact items, and before the place in an entry heading. When a line has to
- *  break here, the dot is dropped and the next item starts the new line. */
+/** Separator that disappears at a line break. */
 const DOT_SEP = '\\discretionary{}{}{\\hbox{\\ \\textperiodcentered\\ }}';
 const CONTACT_SEP = DOT_SEP;
 const PLACE_SEP = DOT_SEP;
@@ -83,7 +80,6 @@ ${CORE_MACROS}
 \newcommand{\tllentry}[2]{\tllrow{\exhyphenpenalty=0 \finalhyphendemerits=0 \doublehyphendemerits=0 #1}{#2}}`;
 }
 
-/** Rough printed length of a contact item: its text without commands, braces or link targets. */
 function visibleLength(part: string): number {
   return part
     .replace(/\\href\{[^}]*\}/g, '')
@@ -91,13 +87,12 @@ function visibleLength(part: string): number {
     .replace(/[{}~]/g, '').length;
 }
 
-/** Splits the items, in order, into the given number of lines with the longest line as
- *  short as possible. */
+/** Minimises the longest line. */
 function splitLines(parts: string[], lines: number): string {
   const len = parts.map(visibleLength);
   let best: number[] = [];
   let bestMax = Infinity;
-  // Every way to choose the line breaks; there are only ever a handful of items.
+  // Brute force: only a handful of items.
   const tryBreaks = (from: number, left: number, breaks: number[]) => {
     if (left === 1) {
       const cuts = [0, ...breaks, parts.length];
@@ -126,15 +121,12 @@ function header(resume: Resume, warnings: Warnings): string {
   const { basics } = resume;
   const name = tex(basics.name.trim() || 'Your Name', warnings);
   const headline = tex(basics.headline.trim(), warnings);
-  // The same items in the same order on one, two or three lines; LaTeX picks the first
-  // that fits beside the name.
+  // 1, 2 or 3 lines; LaTeX picks the first that fits.
   const parts = contactParts(basics, warnings, plain);
   const lines = [1, 2, 3].map(n => `{${splitLines(parts, n)}}`).join('');
   return `\\tllheader{${name}}{${headline}}${lines}`;
 }
 
-/** The left part of an entry heading: bold title, then the second line, then the place.
- *  Empty parts leave no stray comma or dot. */
 function entryLeft(title: string, subtitle: string, place: string): string {
   let left = title ? `\\textbf{${title}}` : '';
   if (subtitle) left += (left ? ', ' : '') + subtitle;
@@ -157,10 +149,8 @@ function section(sec: Section, warnings: Warnings): string {
         if (i > 0) out.push('\\vspace{\\tllentrygap}');
         const p = entryParts(sec, entry, warnings);
         if (sec.variant === 'projects') {
-          // Projects: name, tools, date. Like the other designs, no place.
           out.push(`\\tllentry{${entryLeft(p.title, p.subtitle, '')}}{${p.right1}}`);
         } else {
-          // entryParts puts the place first for education and the date first otherwise.
           const date = sec.variant === 'education' ? p.right2 : p.right1;
           const place = sec.variant === 'education' ? p.right1 : p.right2;
           out.push(`\\tllentry{${entryLeft(p.title, p.subtitle, place)}}{${date}}`);

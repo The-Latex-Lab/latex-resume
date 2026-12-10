@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Turns what a person types into LaTeX that always compiles.
-// Every piece of user text reaches a .tex file through tex(), rich() or href().
-//
-// This file is plain ASCII on purpose. Special characters are written as code
-// point numbers (0x2019), never as literal characters, so nothing invisible can
-// hide in the source.
+// User text to LaTeX. All user text reaches the .tex through tex(), rich() or href().
+// Kept pure ASCII on purpose: special characters are written as code points.
 
 export interface Warnings {
   add(message: string): void;
@@ -28,7 +24,6 @@ const SPECIAL: Record<string, string> = {
   '"': '\\textquotedbl{}',
 };
 
-/** Typed punctuation and symbols, by code point, mapped to their LaTeX form. */
 const SYMBOLS = new Map<number, string>([
   [0x00a0, '~'], // no-break space
   [0x2018, '`'], // left single quote
@@ -80,20 +75,17 @@ const SYMBOLS = new Map<number, string>([
   [0x2002, ' '], // en space
   [0x2003, ' '], // em space
   [0x202f, '~'], // narrow no-break space
-  // S and T with comma below (Romanian). T1 fonts only have the cedilla forms as single
-  // letters, so we use those: they print nearly the same and software reads them as one letter.
+  // Romanian comma-below: T1 only has the cedilla forms.
   [0x0218, '\\c{S}'],
   [0x0219, '\\c{s}'],
   [0x021a, '\\c{T}'],
   [0x021b, '\\c{t}'],
 ]);
 
-/** Every typed symbol the editor prints (the keys above). For the template checks (qa/tex-check.ts). */
 export function symbolCodes(): number[] {
   return [...SYMBOLS.keys()];
 }
 
-/** Code points that never belong in the output: control characters and invisible marks. */
 function isInvisible(code: number): boolean {
   return (
     code <= 0x08 ||
@@ -115,9 +107,8 @@ function isInvisible(code: number): boolean {
 export function isSupportedLetter(code: number): boolean {
   if (code >= 0x00c0 && code <= 0x017f) {
     // A few code points in this range have no T1 glyph.
-    return ![0x0138, 0x013f, 0x0140, 0x0149, 0x0166, 0x0167, 0x017f].includes(code);
+    return ![0x0126, 0x0127, 0x0138, 0x013f, 0x0140, 0x0149, 0x0166, 0x0167, 0x017f].includes(code);
   }
-  // Capital sharp s.
   return code === 0x1e9e;
 }
 
@@ -129,7 +120,6 @@ export function stripInvisible(input: string): string {
   return out;
 }
 
-/** Plain text to LaTeX. Never produces a command the person did not type as text. */
 export function tex(input: string, warnings?: Warnings): string {
   if (!input) return '';
   const text = input.normalize('NFC').replace(/[\t\r\n]+/g, ' ');
@@ -157,7 +147,6 @@ export function safeUrl(raw: string): string {
   if (!url) return '';
   if (/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(url)) url = 'mailto:' + url;
   if (!/^(https?:|mailto:|tel:)/i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
-  // Percent-encode everything outside the URL-safe set.
   const encoder = new TextEncoder();
   let encoded = '';
   for (const ch of url) {
@@ -170,7 +159,6 @@ export function safeUrl(raw: string): string {
   return encoded;
 }
 
-/** The link target as it must be written inside \href{...}. */
 function urlForHref(url: string): string {
   return url
     .replace(/%/g, '\\%')
@@ -187,7 +175,6 @@ export function href(rawUrl: string, textLatex: string): string {
   return `\\href{${urlForHref(url)}}{${textLatex}}`;
 }
 
-/** Shows a web address the short way people write it: no scheme, no trailing slash. */
 export function displayUrl(raw: string): string {
   return (raw || '')
     .trim()
@@ -207,7 +194,7 @@ export function rich(input: string, warnings?: Warnings, linkStyle: (t: string) 
   if (!input) return '';
   const text = input.replace(/[\t\r\n]+/g, ' ');
   const patterns: Array<{ re: RegExp; make: (m: RegExpExecArray) => string }> = [
-    { re: /\[([^\]\n]+)\]\(([^)\s]+)\)/, make: m => href(m[2], linkStyle(rich(m[1], warnings))) },
+    { re: /\[([^[\]\n]+)\]\(([^)\s]+)\)/, make: m => href(m[2], linkStyle(rich(m[1], warnings))) },
     { re: /\*\*([^*\n]+)\*\*/, make: m => `\\textbf{${rich(m[1], warnings, linkStyle)}}` },
     { re: /\*([^*\n]+)\*/, make: m => `\\textit{${rich(m[1], warnings, linkStyle)}}` },
   ];
@@ -222,12 +209,10 @@ export function rich(input: string, warnings?: Warnings, linkStyle: (t: string) 
   return tex(text.slice(0, best.index), warnings) + best.render() + rich(text.slice(best.index + best.length), warnings, linkStyle);
 }
 
-/** Text for PDF properties such as the title. Plain characters only. */
 export function pdfString(input: string): string {
   return tex((input || '').replace(/[\\{}$&#%_^~<>|"]/g, ' ').replace(/\s+/g, ' ').trim());
 }
 
-/** A number written for LaTeX with at most two decimals and no trailing zeros. */
 export function num(value: number): string {
   return String(Math.round(value * 100) / 100);
 }

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
     "qa:model": "node qa/model-check.ts",
+    "qa:security": "node qa/security-check.ts",
     "qa:tex": "node qa/tex-check.ts",
     "previews": "node qa/theme-data.ts",
     "templates": "node qa/export-templates.ts"

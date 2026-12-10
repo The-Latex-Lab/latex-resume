@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   checks:
-    name: Typecheck, model checks, build, templates
+    name: Typecheck, model and security checks, build, templates
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -28,6 +28,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run qa:model
+      - run: npm run qa:security
       - run: npm run build
       - name: templates/ and the README gallery match the designs
         run: |

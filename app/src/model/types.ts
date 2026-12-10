@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The resume data model. One JSON document per resume.
-// Kept free of enums and other non-erasable TypeScript so Node can run it as is.
+// No enums or other non-erasable TS: Node runs this file directly.
 
 export const DESIGN_IDS = ['classic', 'modern', 'compact', 'harvard', 'academic', 'mit', 'cv'] as const;
 export type DesignId = (typeof DESIGN_IDS)[number];
@@ -102,9 +101,7 @@ export interface Preset {
   id: string;
   field: string;
   level: string;
-  /** Short label for cards and menus. */
   label: string;
-  /** One or two sentences on who this example is for. Shown on the template pages. */
   suits: string;
   /** The style this example opens in when none is named (an editor address with only `preset`). */
   look: DesignId;
@@ -113,6 +110,5 @@ export interface Preset {
 
 export interface RenderResult {
   tex: string;
-  /** Things the person should know, for example a character we had to replace. */
   warnings: string[];
 }

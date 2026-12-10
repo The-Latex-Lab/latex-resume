@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Example resumes. A preset is the content plan for one field at one experience level:
-// which sections appear, in what order, with realistic example text.
-// All people, companies and schools here are made up.
+// Example resumes, one per field and experience level. All people, companies and schools are made up.
 
 import type { Preset, Resume, ResumeMeta } from './types.ts';
 
@@ -311,9 +309,6 @@ const dataScientist: Resume = {
   ],
 };
 
-// A business and finance student in the Harvard career office format: education first,
-// then experience, leadership and activities, and skills and interests. Made-up people,
-// schools and firms only.
 const bizStudent: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META, design: 'harvard' },
@@ -422,9 +417,6 @@ const bizStudent: Resume = {
   ],
 };
 
-// An early-career researcher's academic CV: several pages are normal, and most of it is
-// publications, grants, teaching, talks and service. Made-up people, institutions and
-// journals only.
 const academicPostdoc: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META, design: 'academic', margin: 0.75 },
@@ -575,8 +567,6 @@ const academicPostdoc: Resume = {
   ],
 };
 
-// An engineering student in the layout of MIT's career office samples: education, experience,
-// leadership, skills, then awards and interests. Made-up people, schools and companies only.
 const engStudent: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META, design: 'mit' },
@@ -680,8 +670,6 @@ const engStudent: Resume = {
 // The pound sign, kept out of the source as a character (the source stays plain ASCII).
 const GBP = String.fromCodePoint(0xa3);
 
-// A CV as it is written in the UK, Europe and India: a profile, then work experience, and
-// languages as a section of their own. A4 paper; two pages would be fine.
 const engExperienced: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META, design: 'cv', paper: 'a4', margin: 0.7, accent: '0F766E' },
@@ -800,8 +788,6 @@ const engExperienced: Resume = {
   ],
 };
 
-// For visitors from any other field: a plain professional resume whose sample text shows
-// what goes where. Not tied to a technical job on purpose.
 const general: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META },
@@ -967,9 +953,7 @@ export const PRESETS: Preset[] = [
   },
 ];
 
-// A blank start for any field: the standard sections, each with one empty item so the
-// editor shows the fields to fill in. Kept out of PRESETS on purpose: the gallery, the
-// pictures and most checks loop over PRESETS, and there is no picture of a blank page.
+// Not in PRESETS: there is no preview image of a blank page.
 const blankResume: Resume = {
   schema: 1,
   meta: { ...DEFAULT_META },
@@ -1011,7 +995,6 @@ export const BLANK: Preset = {
   resume: blankResume,
 };
 
-/** True for every example id the editor accepts from outside, the blank start included. */
 export function isPresetId(id: string | null | undefined): id is string {
   return !!id && (id === BLANK.id || PRESETS.some(p => p.id === id));
 }
@@ -1021,7 +1004,6 @@ export function getPreset(id: string): Preset {
   return PRESETS.find(p => p.id === id) ?? PRESETS[0];
 }
 
-/** A deep copy, so editing never changes the preset itself. */
 export function cloneResume(resume: Resume): Resume {
   return JSON.parse(JSON.stringify(resume)) as Resume;
 }

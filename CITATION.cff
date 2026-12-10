@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "LaTeX resume builder"
+message: "If you use this software, cite it as below."
+type: software
+authors:
+  - name: TheLaTeXLab
+    website: "https://thelatexlab.com/"
+repository-code: "https://github.com/The-Latex-Lab/latex-resume"
+url: "https://thelatexlab.com/latex-resume/"
+abstract: >-
+  A resume builder that runs pdfLaTeX (TeX Live 2026, compiled to WebAssembly)
+  in the browser. Seven LaTeX resume and CV templates under MIT, escaping of
+  user text into LaTeX, and checks that the PDF text reads correctly for
+  applicant tracking systems.
+keywords:
+  - latex
+  - resume
+  - cv
+  - pdflatex
+  - webassembly
+  - texlive
+license: AGPL-3.0-only

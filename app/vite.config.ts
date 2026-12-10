@@ -10,9 +10,7 @@ const page = (name: string) => fileURLToPath(new URL(`./${name}.html`, import.me
 //   npm run build:wp                 the copy the WordPress theme loads (VITE_TLL_HOST=wp)
 const wp = process.env.VITE_TLL_HOST === 'wp';
 
-// The licences of the open-source code in the editor ask for their notices to travel with it,
-// so the theme build puts them next to the built files. The editor's menu opens it ("Open-source
-// licences", through window.TLL_RESUME.noticesUrl).
+// Ship third-party licence notices next to the build (linked from the menu).
 const notices = {
   name: 'tll-third-party-notices',
   apply: 'build' as const,
@@ -35,20 +33,16 @@ export default defineConfig({
     dedupe: ['@siglum/filesystem'],
   },
   define: { global: 'globalThis' },
-  // pdf.js's worker (src/ui/pdf-worker.ts) is a module worker: built as one ES module file.
   worker: { format: 'es' },
   build: {
     target: 'esnext',
     outDir: wp ? 'dist-wp' : 'dist',
-    // The theme reads this list to find the built file names. A plain name, not the
-    // default hidden .vite folder, so it cannot be missed when the files are uploaded.
+    // Not the hidden .vite folder, so uploads don't skip it.
     manifest: wp ? 'manifest.json' : false,
     rollupOptions: {
       input: wp ? { editor: page('editor') } : { index: page('index'), editor: page('editor'), bench: page('bench') },
       output: {
-        // The PDF viewer's worker ships as .mjs. Not every web server sends the
-        // JavaScript type for that ending, and a module worker refuses anything else,
-        // so it is written out as .js.
+        // .js, not .mjs: some servers send the wrong MIME type for .mjs and module workers refuse it.
         assetFileNames: info => ((info.names?.[0] ?? '').endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
       },
     },

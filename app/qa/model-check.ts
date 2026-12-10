@@ -613,7 +613,6 @@ for (const preset of [...PRESETS, BLANK]) {
     ['resume.tex:30: LaTeX Error: Something\'s wrong--perhaps a missing \\item.', 'missing_item'],
     ["resume.tex:3: LaTeX Error: File `fontawesome5.sty' not found.", 'file_not_found'],
     ['resume.tex:80: LaTeX Error: \\begin{itemize} on input line 70 ended by \\end{document}.', 'mismatched_environment'],
-    // T6 (30 Nov 2026): the kinds that used to come out "other".
     ['./resume.tex:14: LaTeX Error: Unicode character 😀 (U+1F600) not set up for use with LaTeX.', 'unicode_character'],
     ['./resume.tex:14: Package inputenc Error: Unicode character ✓ (U+2713)', 'unicode_character'],
     ['./resume.tex:22: Misplaced alignment tab character &.', 'alignment_tab'],

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The controls the editor is built from. Each one has a visible label or an
-// accessible name, works with the keyboard, and respects reduced motion (see editor.css).
+// Form controls. Every one is labelled, keyboard-usable and honours reduced motion.
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
@@ -23,7 +22,6 @@ export function TextField({ label, value, onChange, placeholder, type = 'text', 
       <input
         id={id}
         class="field__input"
-        // The JSX types want one exact input type per element; all four of ours behave as text boxes.
         type={type as 'text'}
         value={value}
         placeholder={placeholder}
@@ -44,7 +42,7 @@ export function TextArea({ label, value, onChange, placeholder, hint, rows = 4 }
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
 
-  // Grow with the text, so nothing hides behind a scrollbar. Re-measured when the width changes.
+  // Auto-grow; re-measured on width change.
   useEffect(() => {
     const area = ref.current;
     if (!area) return;
@@ -82,7 +80,6 @@ interface IconButtonProps {
   disabled?: boolean;
 }
 
-/** A round button with only an icon. The label is read by screen readers and shown on hover. */
 export function IconButton({ label, onClick, children, disabled }: IconButtonProps) {
   return (
     <button type="button" class="icon-btn" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
@@ -101,7 +98,6 @@ interface SegmentedProps<T extends string | number> {
   size?: 'regular' | 'large';
 }
 
-/** One choice out of a few, with a thumb that slides to the selected one. */
 export function Segmented<T extends string | number>({ label, value, options, onChange, hideLabel, size = 'regular' }: SegmentedProps<T>) {
   const index = Math.max(0, options.findIndex(o => o.value === value));
   const control = (
@@ -116,7 +112,6 @@ export function Segmented<T extends string | number>({ label, value, options, on
         e.preventDefault();
         const next = (index + step + options.length) % options.length;
         onChange(options[next].value);
-        // The focus moves with the choice, so it never stays on a button that is no longer chosen.
         (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
       }}
     >
@@ -169,12 +164,10 @@ export interface MenuItem {
   onSelect?: () => void;
   danger?: boolean;
   disabled?: boolean;
-  /** A thin line instead of an item. */
   divider?: boolean;
 }
 
 interface MenuProps {
-  /** Accessible name of the button that opens the menu. */
   label: string;
   trigger: ComponentChildren;
   triggerClass?: string;
@@ -183,7 +176,6 @@ interface MenuProps {
   width?: number;
 }
 
-/** A button that opens a small popover of actions. Closes on Escape, on a click elsewhere, and after a choice. */
 export function Menu({ label, trigger, triggerClass = 'icon-btn', items, align = 'end', width }: MenuProps) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -192,7 +184,6 @@ export function Menu({ label, trigger, triggerClass = 'icon-btn', items, align =
   useEffect(() => {
     if (!open) return;
     const itemsIn = () => Array.from(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []);
-    // The keyboard starts on the first choice, as in any menu.
     itemsIn()[0]?.focus();
     const onDown = (e: PointerEvent) => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
@@ -237,8 +228,7 @@ export function Menu({ label, trigger, triggerClass = 'icon-btn', items, align =
                 class={'popover__item' + (item.danger ? ' is-danger' : '')}
                 disabled={item.disabled}
                 onClick={() => {
-                  // Back to the menu's button before the choice runs: the item is about to disappear,
-                  // and a dialog the choice opens gives the focus back to where it was.
+                  // Refocus the trigger first: the item is about to unmount.
                   button.current?.focus();
                   setOpen(false);
                   item.onSelect?.();
@@ -263,16 +253,14 @@ interface ConfirmProps {
   title: string;
   message: string;
   confirmLabel: string;
-  /** The safe choice. Escape and a click outside mean the same thing. */
+  /** Also what Escape and a click outside do. */
   cancelLabel?: string;
   danger?: boolean;
-  /** Make the safe choice the blue button, for a question where it is the likely answer. */
   preferCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-/** A small alert that asks before something is replaced. Escape and a click outside both cancel. */
 export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel = 'Cancel', danger, preferCancel, onConfirm, onCancel }: ConfirmProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -311,8 +299,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel 
   );
 }
 
-/** True once `on` has stayed true for `delay` ms. Used to let an opening animation finish
- *  before popovers inside are allowed to spill outside their container. */
+/** True once `on` has held for `delay` ms. */
 export function useSettled(on: boolean, delay = 380): boolean {
   const [settled, setSettled] = useState(on);
   useEffect(() => {

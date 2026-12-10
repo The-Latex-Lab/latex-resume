@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: MIT
-// CV: TheLaTeXLab's own design for the look many people picture when they think of a CV made
-// in LaTeX: the name large in the accent colour, dates in a column on the left, and a bar in
-// the accent colour across that column beside each section heading. Sans-serif. Two pages
-// are normal for a CV in the UK, Europe and India, so every block is a list item that can
-// break across pages, never a box that cannot. Our own code, not a copy of any CV class.
-// The text reads in one order: the heading, then each entry's dates, then the entry.
+// CV: dates column on the left, accent bar per section. Two pages are normal, so every block
+// is a list item that can break across pages, never an unbreakable box.
 
 import type { Entry, EntriesSection, Resume, RenderResult, Section } from '../../model/types.ts';
 import type { Warnings } from '../escape.ts';
@@ -13,8 +9,7 @@ import { ATS_SETUP, CORE_MACROS, bodySetup, contactParts, bullets, paperOption, 
 
 const plain = (t: string) => t;
 
-// Between contact items. At a line break the dot is dropped and the next item starts the
-// new line, so no line begins or ends with a stray dot.
+// Separator that disappears at a line break.
 const CONTACT_SEP = '\\discretionary{}{}{\\hbox{\\ {\\color{tllmuted}\\textperiodcentered}\\ }}';
 
 function accentOf(resume: Resume): string {
@@ -85,10 +80,7 @@ function header(resume: Resume, warnings: Warnings): string {
   return lines.join('\n');
 }
 
-/** An entry's heading, on one line that may wrap: what it is in bold (the role, the degree,
- *  the project), then where in italics (the employer, the school), then the place. Education
- *  stores the school in `title` and the degree in `subtitle`, so the two are swapped there:
- *  a CV leads with the degree. */
+/** Education is swapped: a CV leads with the degree. */
 function entryText(section: EntriesSection, entry: Entry, warnings: Warnings): string {
   let what = entry.title.trim();
   let where = entry.subtitle.trim();
@@ -120,7 +112,6 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'skills': {
-      // The label in the left column ("Software", or a language), the items to its right.
       out.push('\\begin{tllcv}{2pt}');
       for (const g of sec.groups.filter(x => (x.label + x.items).trim())) {
         const label = g.label.trim() ? `\\tllcvleft{${tex(g.label.trim(), warnings)}}` : '';
@@ -130,7 +121,6 @@ function section(sec: Section, warnings: Warnings): string {
       break;
     }
     case 'list': {
-      // Certifications, interests: one line each in the text column.
       out.push(`\\begin{tllcv}{${num(2)}pt}`);
       for (const item of sec.items.map(i => i.trim()).filter(Boolean)) out.push(`\\item[] ${rich(item, warnings)}`);
       out.push('\\end{tllcv}');

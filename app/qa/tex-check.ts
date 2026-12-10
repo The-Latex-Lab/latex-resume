@@ -344,8 +344,7 @@ for (const design of DESIGNS) {
   // commands, and a few accented letters. (All accented letters are in section 2.) Among them the
   // Latvian letters with a cedilla below (G, K, L, N, R), which LaTeX builds with a smaller size
   // of the font (5 to 8 pt files that nothing else uses).
-  // Left out: H and h with stroke (U+0126, U+0127, Maltese). The editor lets them through, but
-  // the T1 fonts have no such letter, so the compile stops (found 5 Dec 2026; a known open bug).
+  // H and h with stroke (U+0126, U+0127) have no T1 glyph; tex() turns them into "?".
   const accents = [0xc0, 0xe9, 0x141, 0x159, 0xdf, 0x15e, 0x1e9e, 0x122, 0x123, 0x136, 0x137, 0x13b, 0x13c, 0x145, 0x146, 0x156, 0x157];
   const chars = [...'\\{}$&#%_^~<>|"', ...symbolCodes().map(c => u(c)), ...accents.filter(c => isSupportedLetter(c) || c === 0x1e9e).map(c => u(c))].join('');
   const all = `Plain ${chars} **Bold ${chars}** *Italic ${chars}* [Link ${chars}](https://example.com/x)`;
