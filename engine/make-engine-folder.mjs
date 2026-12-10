@@ -235,16 +235,19 @@ async function download(name) {
  */
 function place(name, bytes) {
   const dest = join(outDir, ...name.split('/'));
-  if (existsSync(dest)) {
-    const old = readFileSync(dest);
-    const same = name.endsWith('.data.gz') ? gunzipSync(old).equals(gunzipSync(bytes)) : old.equals(bytes);
-    if (same) return;
-    fail(`${name} in ${relative(process.cwd(), outDir)} would change. A release folder is never changed. ` +
-      'If this folder was never uploaded anywhere, delete it and run again; otherwise change a list above so a new folder is made.');
-  }
   mkdirSync(dirname(dest), { recursive: true });
-  writeFileSync(dest, bytes);
-  written.push(name);
+  try {
+    writeFileSync(dest, bytes, { flag: 'wx' }); // create only; never overwrite
+    written.push(name);
+    return;
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  const old = readFileSync(dest);
+  const same = name.endsWith('.data.gz') ? gunzipSync(old).equals(gunzipSync(bytes)) : old.equals(bytes);
+  if (same) return;
+  fail(`${name} in ${relative(process.cwd(), outDir)} would change. A release folder is never changed. ` +
+    'If this folder was never uploaded anywhere, delete it and run again; otherwise change a list above so a new folder is made.');
 }
 
 /** The TeX files of the extra packages, read from the pinned TeX Live archives (or reused from a folder made before with the same list). */

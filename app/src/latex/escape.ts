@@ -159,13 +159,20 @@ export function safeUrl(raw: string): string {
   return encoded;
 }
 
+const HREF_ESCAPES: Record<string, string> = {
+  '\\': '\\%5C',
+  '{': '\\%7B',
+  '}': '\\%7D',
+  '%': '\\%',
+  '#': '\\#',
+  '&': '\\&',
+  '_': '\\_',
+  '~': '\\string~',
+};
+
 function urlForHref(url: string): string {
-  return url
-    .replace(/%/g, '\\%')
-    .replace(/#/g, '\\#')
-    .replace(/&/g, '\\&')
-    .replace(/_/g, '\\_')
-    .replace(/~/g, '\\string~');
+  // safeUrl() already percent-encodes \ { }; encoding them here too keeps this safe on its own.
+  return url.replace(/[\\{}%#&_~]/g, c => HREF_ESCAPES[c]);
 }
 
 /** A clickable link. `textLatex` must already be LaTeX. */
