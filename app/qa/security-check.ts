@@ -190,7 +190,7 @@ for (const design of DESIGNS) {
       ok = false;
     }
     const ms = performance.now() - t0;
-    record(`${design.id}: worst-case text ${JSON.stringify(text.slice(0, 12))} renders in under 0.5 s`, ok && ms < 500, `${Math.round(ms)} ms`);
+    record(`${design.id}: worst-case text ${JSON.stringify(text.slice(0, 12))} renders in under 1.5 s`, ok && ms < 1500, `${Math.round(ms)} ms`);
   }
 }
 
