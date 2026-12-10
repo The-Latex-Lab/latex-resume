@@ -28,3 +28,4 @@ Template-only changes (`templates/`, `app/src/latex/designs/`) are MIT like the 
 
 Be decent. Abusive comments get deleted and the issue gets closed.
 
+
